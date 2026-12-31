@@ -283,7 +283,9 @@
   .app-header h1.brand{
     font-family:"Great Vibes", cursive; font-size:34px; font-weight:400; line-height:1;
     letter-spacing:0.01em; color:var(--c1); margin:0 0 2px;
+    display:inline-block; cursor:pointer; -webkit-tap-highlight-color:transparent;
   }
+  .app-header h1.brand:active{opacity:0.6;}
   .app-header .sub{white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   .app-header .screen-name{color:var(--text-secondary); font-weight:600;}
   #syncStatus:not(:empty)::before{content:' · ';}
@@ -403,7 +405,7 @@
 
   <div class="app-header">
     <div class="title-wrap">
-      <h1 class="brand">D-Mile</h1>
+      <h1 class="brand" role="link" tabindex="0" aria-label="D-Mile（ホームへ戻る）" onclick="navigate('home')" onkeydown="if(event.key==='Enter') navigate('home')">D-Mile</h1>
       <div class="sub"><span id="headerTitle" class="screen-name">Home</span><span id="syncStatus">読み込み中…</span></div>
     </div>
     <button class="menu-btn" type="button" onclick="openDrawer()" aria-label="メニュー">
