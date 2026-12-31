@@ -3,7 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>家計簿</title>
+<title>D-Mile</title>
+<!-- ロゴ「D-Mile」用のフォント（Great Vibes）。text=で使う文字だけを読み込み、軽くしている -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&amp;text=D-Mile&amp;display=swap">
 <style>
   :root{
     --surface-0:#f9f9f7; --surface-1:#fcfcfb; --surface-2:#ffffff;
@@ -276,6 +280,13 @@
   /* ===== ヘッダーのハンバーガーメニュー ===== */
   .app-header{display:flex; align-items:center; gap:8px;}
   .app-header .title-wrap{flex:1; min-width:0;}
+  .app-header h1.brand{
+    font-family:"Great Vibes", cursive; font-size:34px; font-weight:400; line-height:1;
+    letter-spacing:0.01em; color:var(--c1); margin:0 0 2px;
+  }
+  .app-header .sub{white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .app-header .screen-name{color:var(--text-secondary); font-weight:600;}
+  #syncStatus:not(:empty)::before{content:' · ';}
   .menu-btn{
     width:44px; height:44px; flex:none; border:none; background:none; color:var(--text-primary);
     border-radius:10px; cursor:pointer; display:flex; align-items:center; justify-content:center; margin:-6px -8px -6px 0;
@@ -392,8 +403,8 @@
 
   <div class="app-header">
     <div class="title-wrap">
-      <h1 id="headerTitle">Home</h1>
-      <div class="sub" id="syncStatus">読み込み中…</div>
+      <h1 class="brand">D-Mile</h1>
+      <div class="sub"><span id="headerTitle" class="screen-name">Home</span><span id="syncStatus">読み込み中…</span></div>
     </div>
     <button class="menu-btn" type="button" onclick="openDrawer()" aria-label="メニュー">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17" x2="20" y2="17"></line></svg>
