@@ -392,6 +392,32 @@
   .jmb-panel{display:none;}
   .jmb-panel.on{display:block;}
   .jmb-home{cursor:pointer;}
+
+  /* ===== 入力欄のスマホ対策（全モーダル共通） =====
+     iPhoneは16px未満の入力欄にフォーカスすると画面を自動で拡大するため16pxにする。
+     iOSの日付入力は幅100%を無視してはみ出すことがあるため、見た目のリセットと最小幅0を指定する。 */
+  .modal .field input[type=text], .modal .field input[type=number], .modal .field input[type=date], .modal .field input[type=month]{
+    font-size:16px; min-width:0; max-width:100%;
+  }
+  .modal .field input[type=date]{ -webkit-appearance:none; appearance:none; display:block; min-height:44px; text-align:left; }
+  .modal{ overflow-x:hidden; max-height:calc(100dvh - 24px); }
+
+  /* ===== 搭乗の追加・編集モーダル（2列で高さを詰める） ===== */
+  .fl-modal{ padding-bottom:0; }
+  .fl-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+  .fl-head h2{ margin:0; }
+  .danger-link{ color:var(--critical); font-size:14px; padding:10px 4px; }
+  .fl-grid{ display:grid; grid-template-columns:1fr 1fr; gap:0 10px; }
+  .fl-grid .field{ margin-bottom:10px; min-width:0; }
+  .fl-grid .field label{ margin-bottom:4px; font-size:11px; }
+  .fl-grid .field input{ padding:10px; }
+  .fl-route{ grid-column:1 / -1; display:grid; grid-template-columns:1fr 40px 1fr; gap:0 6px; align-items:end; }
+  .fl-swap{ width:40px; height:44px; margin-bottom:10px; font-size:15px; }
+  .fl-note{ font-size:11px; color:var(--text-muted); margin:0 0 4px; }
+  .fl-actions{
+    position:sticky; bottom:0; background:var(--surface-1); margin:0 -16px; padding:10px 16px calc(14px + env(safe-area-inset-bottom));
+    border-top:1px solid var(--border);
+  }
   .jmb-home .row1{display:flex; justify-content:space-between; align-items:flex-end; gap:10px;}
   .jmb-home .big{font-size:26px; font-weight:700; font-variant-numeric:tabular-nums; line-height:1.1;}
   .jmb-home .big small{font-size:12px; color:var(--text-muted); font-weight:600; margin-left:3px;}
@@ -768,25 +794,28 @@
 </div>
 
 <div class="modal-overlay" id="flightModal">
-  <div class="modal">
-    <h2 id="flightModalTitle">搭乗を追加</h2>
-    <div class="field"><label>日付</label><input type="date" id="flDate"></div>
-    <div class="field"><label>航空会社</label><input type="text" id="flAirline" list="flAirlineList" placeholder="例）JL、NH、またはJAL・ANA" autocomplete="off"></div>
-    <div class="field"><label>便名（任意）</label><input type="text" id="flNo" placeholder="例）JL589" autocomplete="off" autocapitalize="characters"></div>
-    <div class="row-flex">
-      <div class="field" style="flex:1; min-width:0;"><label>出発</label><input type="text" id="flFrom" list="flAirportList" placeholder="例）HND・羽田" autocomplete="off"></div>
-      <button type="button" class="icon-btn" style="align-self:center; margin-top:8px; flex:none; width:44px; height:44px;" onclick="swapFlightRoute()" aria-label="出発と到着を入れ替え">⇄</button>
-      <div class="field" style="flex:1; min-width:0;"><label>到着</label><input type="text" id="flTo" list="flAirportList" placeholder="例）KOJ・鹿児島" autocomplete="off"></div>
+  <div class="modal fl-modal">
+    <div class="fl-head">
+      <h2 id="flightModalTitle">搭乗を追加</h2>
+      <button type="button" class="link-btn danger-link" id="flDeleteRow" style="display:none;" onclick="deleteFlight()">削除</button>
     </div>
-    <div class="field"><label>座席（任意）</label><input type="text" id="flSeat" placeholder="例）19K" autocomplete="off" autocapitalize="characters"></div>
-    <div class="field"><label>獲得マイル（任意）</label><input type="number" id="flMilesInput" inputmode="numeric" min="0" step="1" placeholder="0"></div>
-    <div class="field"><label>備考（任意）</label><input type="text" id="flMemo" placeholder="例）Operation J-AIR、旅行など"></div>
-    <div class="modal-actions">
+    <div class="fl-grid">
+      <div class="field"><label for="flDate">日付</label><input type="date" id="flDate"></div>
+      <div class="field"><label for="flAirline">航空会社</label><input type="text" id="flAirline" list="flAirlineList" placeholder="JL・ANA" autocomplete="off"></div>
+      <div class="field"><label for="flNo">便名</label><input type="text" id="flNo" placeholder="JL589" autocomplete="off" autocapitalize="characters"></div>
+      <div class="field"><label for="flSeat">座席</label><input type="text" id="flSeat" placeholder="19K" autocomplete="off" autocapitalize="characters"></div>
+      <div class="fl-route">
+        <div class="field"><label for="flFrom">出発</label><input type="text" id="flFrom" list="flAirportList" placeholder="HND・羽田" autocomplete="off"></div>
+        <button type="button" class="icon-btn fl-swap" onclick="swapFlightRoute()" aria-label="出発と到着を入れ替え">⇄</button>
+        <div class="field"><label for="flTo">到着</label><input type="text" id="flTo" list="flAirportList" placeholder="KOJ・鹿児島" autocomplete="off"></div>
+      </div>
+      <div class="field"><label for="flMilesInput">獲得マイル</label><input type="number" id="flMilesInput" inputmode="numeric" min="0" step="1" placeholder="0"></div>
+      <div class="field"><label for="flMemo">備考</label><input type="text" id="flMemo" placeholder="旅行など"></div>
+    </div>
+    <p class="fl-note">日付・出発・到着のほかは空欄でもOK</p>
+    <div class="modal-actions fl-actions">
       <button class="btn ghost" onclick="closeFlightModal()">キャンセル</button>
       <button class="btn primary" onclick="saveFlight()">保存</button>
-    </div>
-    <div class="modal-actions" id="flDeleteRow" style="display:none;">
-      <button class="btn danger" style="width:100%;" onclick="deleteFlight()">この記録を削除</button>
     </div>
   </div>
 </div>
