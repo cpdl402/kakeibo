@@ -272,14 +272,111 @@
   table.tbl{width:100%; border-collapse:collapse; font-size:12px; margin-top:10px;}
   table.tbl th, table.tbl td{text-align:right; padding:5px 6px; border-bottom:1px solid var(--gridline); font-variant-numeric:tabular-nums;}
   table.tbl th:first-child, table.tbl td:first-child{text-align:left;}
+
+  /* ===== ヘッダーのハンバーガーメニュー ===== */
+  .app-header{display:flex; align-items:center; gap:8px;}
+  .app-header .title-wrap{flex:1; min-width:0;}
+  .menu-btn{
+    width:44px; height:44px; flex:none; border:none; background:none; color:var(--text-primary);
+    border-radius:10px; cursor:pointer; display:flex; align-items:center; justify-content:center; margin:-6px -8px -6px 0;
+  }
+  .menu-btn:active{background:var(--surface-2);}
+  .drawer-overlay{display:none; position:fixed; inset:0; background:rgba(0,0,0,0.35); z-index:30;}
+  .drawer-overlay.active{display:block;}
+  .drawer{
+    position:absolute; top:0; right:0; bottom:0; width:min(280px, 82vw); background:var(--surface-1);
+    border-left:1px solid var(--border); padding:calc(12px + env(safe-area-inset-top)) 10px 16px;
+    display:flex; flex-direction:column; gap:2px; overflow-y:auto;
+  }
+  .drawer .drawer-head{display:flex; align-items:center; justify-content:space-between; padding:4px 8px 10px; font-weight:700; font-size:15px;}
+  .drawer-item{
+    display:flex; align-items:center; gap:12px; width:100%; min-height:48px; padding:0 12px;
+    border:none; background:none; color:var(--text-primary); font-size:15px; border-radius:10px; cursor:pointer; text-align:left;
+  }
+  .drawer-item svg{flex:none; color:var(--text-secondary);}
+  .drawer-item.active{background:var(--surface-2); color:var(--c1); font-weight:700;}
+  .drawer-item.active svg{color:var(--c1);}
+  .drawer-sep{height:1px; background:var(--border); margin:6px 8px;}
+
+  /* PC（横幅の広い画面）は下部ナビを出さず、ハンバーガーメニューだけで移動する */
+  @media (min-width:900px){
+    body{padding-bottom:24px;}
+    .bottom-nav{display:none;}
+    .fab{bottom:28px;}
+  }
+
+  /* ===== JMB ===== */
+  .jmb-card{background:var(--surface-2); border:1px solid var(--border); border-radius:var(--radius); padding:14px; margin-bottom:12px;}
+  .jmb-card h3{margin:0; font-size:14px;}
+  .jmb-card .hint{font-size:12px; color:var(--text-muted); margin:2px 0 10px;}
+  .jmb-hero .label{font-size:12px; color:var(--text-muted);}
+  .jmb-hero .value{font-size:38px; font-weight:700; line-height:1.15; font-variant-numeric:tabular-nums;}
+  .jmb-hero .value small{font-size:14px; font-weight:600; color:var(--text-secondary); margin-left:4px;}
+  .jmb-hero .period{font-size:12px; color:var(--text-muted); margin-top:4px;}
+  .jmb-tiles{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px;}
+  .jmb-tile{border:1px solid var(--border); border-radius:12px; padding:9px 11px;}
+  .jmb-tile .t{font-size:11px; color:var(--text-muted); display:flex; align-items:center; gap:6px;}
+  .jmb-tile .v{font-size:19px; font-weight:700; font-variant-numeric:tabular-nums;}
+  .jmb-tile .v small{font-size:11px; color:var(--text-muted); font-weight:600; margin-left:2px;}
+  .jmb-sw{width:10px; height:10px; border-radius:3px; display:inline-block; flex:none;}
+  .jmb-legend{display:flex; gap:14px; font-size:12px; color:var(--text-secondary); margin-bottom:6px;}
+  .jmb-legend span{display:inline-flex; align-items:center; gap:6px;}
+  .jmb-chart{position:relative; width:100%; touch-action:pan-y;}
+  .jmb-chart svg{display:block; width:100%; height:auto; overflow:visible;}
+  .jmb-chart text{fill:var(--text-muted); font-size:11px; font-variant-numeric:tabular-nums;}
+  .jmb-tip{
+    position:absolute; pointer-events:none; z-index:4; display:none; white-space:nowrap;
+    background:var(--surface-1); color:var(--text-primary); border:1px solid var(--border);
+    border-radius:10px; padding:7px 10px; font-size:12px; box-shadow:0 4px 16px rgba(0,0,0,.18);
+  }
+  .jmb-tip b{display:block; font-size:13px; margin-bottom:2px;}
+  .jmb-tip .row{display:flex; align-items:center; gap:6px;}
+  .jmb-card details{margin-top:8px;}
+  .jmb-card summary{font-size:12px; color:var(--text-muted); cursor:pointer; min-height:32px; display:flex; align-items:center;}
+  .jmb-cat{display:grid; grid-template-columns:1fr auto; gap:2px 10px; margin-bottom:10px; cursor:pointer;}
+  .jmb-cat .n{font-size:13px;}
+  .jmb-cat .a{font-size:13px; font-weight:600; text-align:right; font-variant-numeric:tabular-nums;}
+  .jmb-cat .bar{grid-column:1/-1; height:10px; background:var(--gridline); border-radius:4px; overflow:hidden;}
+  .jmb-cat .bar i{display:block; height:100%; background:var(--c1); border-radius:0 4px 4px 0;}
+  .jmb-cat .m{grid-column:1/-1; font-size:11px; color:var(--text-muted);}
+  .jmb-filters{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px;}
+  .jmb-filters select, .jmb-filters input{
+    min-height:44px; flex:1 1 130px; border:1px solid var(--border); border-radius:10px; padding:0 10px;
+    background:var(--surface-1); color:var(--text-primary); font-size:14px;
+  }
+  .jmb-mhead{font-size:12px; font-weight:700; color:var(--text-secondary); padding:12px 2px 4px; display:flex; justify-content:space-between;}
+  .jmb-item{display:flex; gap:10px; padding:9px 2px; border-bottom:1px solid var(--gridline); align-items:center;}
+  .jmb-item .d{font-size:12px; color:var(--text-muted); width:40px; flex:none; font-variant-numeric:tabular-nums;}
+  .jmb-item .c{flex:1; min-width:0;}
+  .jmb-item .c .n{font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .jmb-item .c .k{font-size:11px; color:var(--text-muted);}
+  .jmb-item .amt{font-weight:700; text-align:right; font-variant-numeric:tabular-nums;}
+  .jmb-item .amt.minus{color:var(--critical);}
+  .jmb-item .amt small{display:block; font-size:11px; font-weight:400; color:var(--text-muted);}
+  .jmb-flights{width:100%; border-collapse:collapse; font-size:13px;}
+  .jmb-flights th, .jmb-flights td{padding:7px 4px; border-bottom:1px solid var(--gridline); text-align:left;}
+  .jmb-flights th{font-size:11px; color:var(--text-muted); font-weight:600;}
+  .jmb-flights .num{text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap;}
+  .jmb-home{cursor:pointer;}
+  .jmb-home .row1{display:flex; justify-content:space-between; align-items:flex-end; gap:10px;}
+  .jmb-home .big{font-size:26px; font-weight:700; font-variant-numeric:tabular-nums; line-height:1.1;}
+  .jmb-home .big small{font-size:12px; color:var(--text-muted); font-weight:600; margin-left:3px;}
+  .jmb-home .side{text-align:right; font-size:12px; color:var(--text-muted);}
+  .jmb-home .side b{display:block; font-size:15px; color:var(--text-primary); font-variant-numeric:tabular-nums;}
+  .jmb-home svg{display:block; width:100%; height:48px; margin-top:8px;}
 </style>
 </head>
 <body>
 <div class="app-shell">
 
   <div class="app-header">
-    <h1 id="headerTitle">Home</h1>
-    <div class="sub" id="syncStatus">読み込み中…</div>
+    <div class="title-wrap">
+      <h1 id="headerTitle">Home</h1>
+      <div class="sub" id="syncStatus">読み込み中…</div>
+    </div>
+    <button class="menu-btn" type="button" onclick="openDrawer()" aria-label="メニュー">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17" x2="20" y2="17"></line></svg>
+    </button>
   </div>
 
   <!-- ホーム -->
@@ -294,6 +391,10 @@
 
     <div class="section-title">貯金目標</div>
     <div class="budget-box" id="savingsBox"></div>
+    <div id="jmbHomeWrap" style="display:none;">
+      <div class="section-title">JMBマイル</div>
+      <div class="budget-box jmb-home" id="jmbHomeCard" onclick="navigate('jmb')" role="button" tabindex="0"></div>
+    </div>
     <div class="section-title">削減可能コストの提案</div>
     <div class="budget-box" id="savingsSuggestBox"></div>
     <div class="section-title">過去2週間の記録</div>
@@ -441,6 +542,77 @@
     </div>
   </section>
 
+  <!-- JMB -->
+  <section class="screen" id="screen-jmb">
+    <div class="jmb-card" id="jmbEmpty" style="display:none; text-align:center;">
+      <h3>マイル履歴がまだありません</h3>
+      <p class="hint" style="margin:8px 0 14px;">JMBのマイル履歴（CSV または Excel）を取り込むと、残高・月別の獲得・内訳をグラフで表示します。</p>
+      <button class="btn primary" style="width:100%;" onclick="pickMilesFile()">履歴ファイルを取り込む</button>
+    </div>
+
+    <div id="jmbBody" style="display:none;">
+      <div class="jmb-card jmb-hero">
+        <div class="label">現在の有効マイル</div>
+        <div class="value" id="jmbBalance">0</div>
+        <div class="period" id="jmbPeriod"></div>
+        <div class="filter-row" style="margin:12px 0 0;">
+          <select id="jmbYear" onchange="setJmbYear(this.value)" aria-label="集計する期間"></select>
+        </div>
+        <div class="jmb-tiles">
+          <div class="jmb-tile"><div class="t"><i class="jmb-sw" style="background:var(--c1)"></i>獲得</div><div class="v" id="jmbEarn">0</div></div>
+          <div class="jmb-tile"><div class="t"><i class="jmb-sw" style="background:var(--c6)"></i>特典交換などで減算</div><div class="v" id="jmbUse">0</div></div>
+          <div class="jmb-tile"><div class="t">月平均の獲得</div><div class="v" id="jmbAvg">0</div></div>
+          <div class="jmb-tile"><div class="t">搭乗（FLY ON）</div><div class="v" id="jmbFly">0</div></div>
+        </div>
+      </div>
+
+      <div class="jmb-card">
+        <h3>月別の獲得と減算</h3>
+        <p class="hint">棒をタップすると、その月の履歴に絞り込みます。上が獲得、下が減算。</p>
+        <div class="jmb-legend"><span><i class="jmb-sw" style="background:var(--c1)"></i>獲得</span><span><i class="jmb-sw" style="background:var(--c6)"></i>減算</span></div>
+        <div class="jmb-chart" id="jmbMonthChart"><div class="jmb-tip"></div></div>
+        <details><summary>表で見る</summary><table class="tbl" id="jmbMonthTable"></table></details>
+      </div>
+
+      <div class="jmb-card" id="jmbBalCard">
+        <h3>有効マイル残高の推移</h3>
+        <p class="hint">各日の最終残高。なぞると日付ごとの残高を表示。</p>
+        <div class="jmb-chart" id="jmbBalChart"><div class="jmb-tip"></div></div>
+      </div>
+
+      <div class="jmb-card">
+        <h3>獲得マイルの内訳</h3>
+        <p class="hint">項目をタップすると、その履歴に絞り込みます。</p>
+        <div id="jmbCats"></div>
+      </div>
+
+      <div class="jmb-card" id="jmbFlightCard">
+        <h3>搭乗履歴</h3>
+        <p class="hint" id="jmbFlightSub"></p>
+        <div style="overflow-x:auto;"><table class="jmb-flights" id="jmbFlightTable"></table></div>
+      </div>
+
+      <div class="jmb-card" id="jmbHistCard">
+        <h3>マイル履歴</h3>
+        <div class="jmb-filters" style="margin-top:10px;">
+          <select id="jmbFMonth" onchange="setJmbFilter('month', this.value)" aria-label="月"></select>
+          <select id="jmbFCat" onchange="setJmbFilter('cat', this.value)" aria-label="項目"></select>
+          <input id="jmbFText" type="search" placeholder="内容で検索" oninput="setJmbFilter('text', this.value)">
+        </div>
+        <div id="jmbHist"></div>
+        <button class="btn ghost" id="jmbMore" style="width:100%; margin-top:10px;" onclick="jmbShowMore()">もっと見る</button>
+      </div>
+
+      <div class="jmb-card">
+        <h3>履歴の取り込み</h3>
+        <p class="hint">JMBのマイル履歴（CSV / Excel）を選ぶと、すでに取り込み済みの明細を飛ばして新しい分だけ追加します。毎年1回まとめて取り込めばOKです。</p>
+        <button class="btn ghost" style="width:100%;" onclick="pickMilesFile()">履歴ファイルを取り込む</button>
+        <p class="hint" id="jmbImportStatus"></p>
+      </div>
+    </div>
+    <input type="file" id="milesFile" accept=".csv,.xlsx,.xls" style="display:none;" onchange="importMilesFile(this.files[0])">
+  </section>
+
   <button class="fab" id="fab" onclick="openInputModal()">＋</button>
 
   <nav class="bottom-nav">
@@ -460,7 +632,34 @@
         <path d="M22 12A10 10 0 0 0 12 2v10z"></path>
       </svg>
     </button>
-    <button class="nav-btn" data-screen="settings" onclick="navigate('settings')" aria-label="Setting"><span class="ic ic-settings"></span></button>
+    <button class="nav-btn" data-screen="jmb" onclick="navigate('jmb')" aria-label="JMB">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"></path>
+      </svg>
+    </button>
+  </nav>
+</div>
+
+<div class="drawer-overlay" id="drawer" onclick="if(event.target===this) closeDrawer()">
+  <nav class="drawer" aria-label="メニュー">
+    <div class="drawer-head"><span>メニュー</span>
+      <button class="menu-btn" type="button" onclick="closeDrawer()" aria-label="閉じる" style="margin:0;">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg>
+      </button>
+    </div>
+    <button class="drawer-item" data-screen="home" onclick="navigate('home')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Home</button>
+    <button class="drawer-item" data-screen="calendar" onclick="navigate('calendar')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="16" y1="2" x2="16" y2="6"></line></svg>Calendar</button>
+    <button class="drawer-item" data-screen="cash" onclick="navigate('cash')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 9 17 20 6"></polyline></svg>Check</button>
+    <button class="drawer-item" data-screen="yearly" onclick="navigate('yearly')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></svg>Breakdown</button>
+    <button class="drawer-item" data-screen="jmb" onclick="navigate('jmb')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"></path></svg>JMB</button>
+    <div class="drawer-sep"></div>
+    <button class="drawer-item" data-screen="settings" onclick="navigate('settings')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>Setting</button>
   </nav>
 </div>
 
@@ -763,19 +962,26 @@
   }
 
   // ================= 画面遷移 =================
-  const TITLES = { home:'Home', calendar:'Calendar', cash:'Check', yearly:'Breakdown', settings:'Setting' };
+  const TITLES = { home:'Home', calendar:'Calendar', cash:'Check', yearly:'Breakdown', jmb:'JMB', settings:'Setting' };
   window.navigate = function(screen){
+    const changed = state.screen !== screen;
     state.screen = screen;
+    closeDrawer();
     document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
     document.getElementById('screen-'+screen).classList.add('active');
-    document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active', b.dataset.screen===screen));
+    document.querySelectorAll('.nav-btn, .drawer-item').forEach(b=>b.classList.toggle('active', b.dataset.screen===screen));
     document.getElementById('headerTitle').textContent = TITLES[screen];
-    document.getElementById('fab').style.display = screen==='settings' ? 'none' : '';
+    document.getElementById('fab').style.display = (screen==='settings' || screen==='jmb') ? 'none' : '';
+    if(changed) window.scrollTo(0, 0);
     if(screen==='home') refreshHome();
     if(screen==='calendar') refreshCalendar();
     if(screen==='cash') refreshCash();
     if(screen==='yearly') refreshYearly();
+    if(screen==='jmb') refreshJmb();
   };
+  window.openDrawer = function(){ document.getElementById('drawer').classList.add('active'); };
+  window.closeDrawer = function(){ document.getElementById('drawer').classList.remove('active'); };
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeDrawer(); });
 
   window.shiftMonth = function(which, delta){
     if(which==='calendar'){ state.calendarMonth = addMonths(state.calendarMonth, delta); refreshCalendar(); }
@@ -791,7 +997,7 @@
     setSyncStatus('同期中…');
     await Promise.all([
       loadMonth(state.homeMonth), loadMonth(addMonths(state.homeMonth,-1)), loadMonth(addMonths(state.homeMonth,-2)),
-      loadBudget(state.homeMonth), loadGenreBudgets(), loadSettings(), loadCurrentSavings(), loadRecentWindow()
+      loadBudget(state.homeMonth), loadGenreBudgets(), loadSettings(), loadCurrentSavings(), loadRecentWindow(), loadMiles()
     ]);
     renderHome();
     setSyncStatus('');
@@ -800,6 +1006,7 @@
     renderExpenseDonut();
     renderBudgetBox();
     renderSavingsBox();
+    renderJmbHomeCard();
     renderSavingsSuggestBox();
     renderHomeRecent();
   }
@@ -1755,6 +1962,428 @@
     status.textContent = `${items.length}件を取り込みました。`;
     Object.keys(state.cashByMonth).forEach(m=>delete state.cashByMonth[m]);
   };
+
+  // ================= JMB（マイル履歴） =================
+  // MilesシートはJMBのマイル履歴を1行=1明細で保持する。取り込みはフロント側でCSV/xlsxを解析し、
+  // 既存行と「日付・内容・合計・残高」が一致する明細を飛ばしてから bulkAdd する（毎年の取り込みで期間が重なってもよい）。
+  const JMB_CATS = [
+    { key:'walk',   name:'歩いてマイル（JAL WELLNESS）', test:(s)=>/WELLNESS/i.test(s) },
+    { key:'card',   name:'JALカード',                   test:(s)=>/JALカード/.test(s) && !/スロット|紹介|搭乗/.test(s) },
+    { key:'point',  name:'ポイント交換',                test:(s)=>/ポイント交換|ポイント移行|モッピー|Ponta|dポイント/i.test(s) },
+    { key:'mobile', name:'JALモバイル',                 test:(s)=>/JALモバイル/.test(s) },
+    { key:'flight', name:'搭乗',                        test:(s,r)=>/^JL\d+/.test(s) || /搭乗ボーナス/.test(s) || !!r.route },
+    { key:'shop',   name:'ショッピング・JAL Pay',        test:(s)=>/JAL\s*Pay|ショッピング|楽天市場|楽天トラベル|ご利用分/i.test(s) },
+    { key:'app',    name:'アプリ（マイルチャンス等）',    test:(s)=>/アプリ|スロット/.test(s) },
+    { key:'camp',   name:'キャンペーン・その他',          test:()=>true },
+  ];
+  const JMB_AWARD = { key:'award', name:'特典交換' };
+  const jmb = { filter:{ month:'', cat:'', text:'' }, limit:60, period:'' };
+  state.miles = cacheGet('kakeibo-miles', null);
+
+  async function loadMiles(){
+    const fresh = await apiList('Miles', {});
+    if(fresh){ state.miles = fresh; cacheSet('kakeibo-miles', fresh); }
+    return state.miles;
+  }
+  async function refreshJmb(){
+    renderJmb();
+    setSyncStatus('同期中…');
+    await loadMiles();
+    renderJmb();
+    setSyncStatus('');
+  }
+
+  function milesNum(v){
+    if(v==null || v==='') return 0;
+    if(typeof v==='number') return v;
+    const n = parseFloat(String(v).replace(/[,，\s]/g,'').replace(/[－−▲]/g,'-'));
+    return isNaN(n) ? 0 : n;
+  }
+  function milesDate(v){
+    if(v==null || v==='') return null;
+    if(typeof v==='number' && v>20000 && v<80000){
+      const d = new Date(Math.round((v-25569)*864e5));
+      return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth()+1)}-${pad2(d.getUTCDate())}`;
+    }
+    if(v instanceof Date) return `${v.getFullYear()}-${pad2(v.getMonth()+1)}-${pad2(v.getDate())}`;
+    const m = String(v).normalize('NFKC').match(/(\d{4})\s*[\/\-.年]\s*(\d{1,2})\s*[\/\-.月]\s*(\d{1,2})/);
+    return m ? `${m[1]}-${pad2(m[2])}-${pad2(m[3])}` : null;
+  }
+  // 列: A日付 B内容 C区間 D記号 E運賃種別 Fマイル Gボーナス H合計 I有効マイル J FLY ON K搭乗回数
+  function parseMilesRows(rows){
+    const out = [];
+    rows.forEach(r=>{
+      if(!r) return;
+      const date = milesDate(r[0]); if(!date) return;
+      const rec = {
+        date, desc:String(r[1]==null?'':r[1]).trim(), route:String(r[2]==null?'':r[2]).trim(), cls:String(r[4]==null?'':r[4]).trim(),
+        mile:milesNum(r[5]), bonus:milesNum(r[6]), total:milesNum(r[7]),
+        balance:(r[8]===''||r[8]==null) ? '' : milesNum(r[8]), flyon:milesNum(r[9]), count:milesNum(r[10]),
+      };
+      if(!rec.total && (rec.mile || rec.bonus)) rec.total = rec.mile + rec.bonus;
+      out.push(rec);
+    });
+    return out;
+  }
+  function parseCsvText(text){
+    const rows=[]; let row=[], cell='', q=false;
+    for(let i=0;i<text.length;i++){
+      const ch=text[i];
+      if(q){ if(ch==='"'){ if(text[i+1]==='"'){ cell+='"'; i++; } else q=false; } else cell+=ch; }
+      else if(ch==='"') q=true;
+      else if(ch===','){ row.push(cell); cell=''; }
+      else if(ch==='\n' || ch==='\r'){ if(ch==='\r' && text[i+1]==='\n') i++; row.push(cell); rows.push(row); row=[]; cell=''; }
+      else cell+=ch;
+    }
+    if(cell || row.length){ row.push(cell); rows.push(row); }
+    return rows;
+  }
+  function decodeText(buf){
+    const u = new TextDecoder('utf-8').decode(buf);
+    if(u.indexOf('�')===-1) return u.replace(/^﻿/,'');
+    return new TextDecoder('shift_jis').decode(buf);
+  }
+  function loadSheetJs(){
+    if(window.XLSX) return Promise.resolve();
+    return new Promise((res, rej)=>{
+      const s = document.createElement('script');
+      s.src = 'https:\/\/cdn.sheetjs.com\/xlsx-0.20.3\/package\/dist\/xlsx.full.min.js';
+      s.onload = res; s.onerror = ()=>rej(new Error('Excel読み込み用ライブラリを取得できませんでした'));
+      document.head.appendChild(s);
+    });
+  }
+  function milesKey(r){
+    const bal = (r.balance===''||r.balance==null) ? '' : Number(r.balance);
+    return [r.date, String(r.desc).normalize('NFKC').replace(/\s+/g,' '), Number(r.total)||0, bal].join('|');
+  }
+  window.pickMilesFile = function(){
+    if(!SHEET_API_URL){ toast('設定画面でGASのURLを登録してください'); return; }
+    const el = document.getElementById('milesFile'); el.value=''; el.click();
+  };
+  window.importMilesFile = async function(file){
+    if(!file) return;
+    const status = document.getElementById('jmbImportStatus');
+    const say = (msg)=>{ if(status) status.textContent = msg; toast(msg); };
+    try{
+      const buf = await file.arrayBuffer();
+      let rows;
+      if(/\.xlsx?$/i.test(file.name)){
+        await loadSheetJs();
+        const wb = XLSX.read(buf, { type:'array' });
+        rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header:1, raw:true, defval:'' });
+      } else {
+        rows = parseCsvText(decodeText(buf));
+      }
+      const recs = parseMilesRows(rows);
+      if(!recs.length){ say('日付付きの明細が見つかりませんでした。JMBのマイル履歴ファイルか確認してください。'); return; }
+      setSyncStatus('取り込み準備中…');
+      const existing = (await loadMiles()) || [];
+      // 同じ明細が同じ日に複数ある場合も考え、件数つきで照合する
+      const have = {};
+      existing.forEach(r=>{ const k = milesKey(r); have[k] = (have[k]||0) + 1; });
+      let seq = existing.reduce((m,r)=>Math.max(m, Number(r.seq)||0), 0);
+      const now = new Date().toISOString();
+      const items = [];
+      recs.forEach(r=>{
+        const k = milesKey(r);
+        if(have[k]){ have[k]--; return; }
+        items.push(Object.assign({ id: uid(), seq: ++seq, importedAt: now }, r));
+      });
+      const skipped = recs.length - items.length;
+      if(!items.length){ setSyncStatus(''); say(`新しい明細はありませんでした（${recs.length}件すべて取り込み済み）`); return; }
+      const chunk = 200;
+      for(let i=0;i<items.length;i+=chunk){
+        setSyncStatus(`送信中… ${Math.min(i+chunk, items.length)} / ${items.length}`);
+        const ok = await apiWrite('Miles','bulkAdd',{ items: items.slice(i, i+chunk) });
+        if(!ok){ setSyncStatus(''); say(`${i}件まで取り込んだところで失敗しました。もう一度取り込むと続きから追加されます。`); await loadMiles(); renderJmb(); return; }
+      }
+      state.miles = existing.concat(items); cacheSet('kakeibo-miles', state.miles);
+      setSyncStatus('');
+      say(`${items.length}件を追加しました` + (skipped ? `（取り込み済みの${skipped}件は飛ばしました）` : ''));
+      jmb.period = '';
+      renderJmb();
+    }catch(e){
+      console.error(e); setSyncStatus(''); say('取り込みに失敗しました： ' + (e && e.message ? e.message : e));
+    }
+  };
+
+  function jmbClassify(r){
+    const s = r.descN;
+    if(/特典交換/.test(s) || (r.total<0 && /特典|交換/.test(s))) return JMB_AWARD;
+    return JMB_CATS.find(c=>c.test(s, r));
+  }
+  function jmbRecords(){
+    const list = (state.miles||[]).map((r,i)=>{
+      const o = {
+        i, date: milesDate(r.date) || String(r.date), seq: Number(r.seq)||0,
+        desc: String(r.desc==null?'':r.desc), route: String(r.route==null?'':r.route),
+        total: milesNum(r.total), balance: (r.balance===''||r.balance==null) ? null : milesNum(r.balance),
+        flyon: milesNum(r.flyon), count: milesNum(r.count),
+      };
+      o.descN = o.desc.normalize('NFKC');
+      const c = jmbClassify(o); o.cat = c.key; o.catName = c.name;
+      return o;
+    });
+    list.sort((a,b)=> a.date<b.date ? -1 : a.date>b.date ? 1 : (a.seq-b.seq) || (a.i-b.i));
+    return list;
+  }
+  function jmbMonthRange(a, b){
+    const out=[]; let m=a.slice(0,7); const end=b.slice(0,7);
+    while(m<=end){ out.push(m); m = addMonths(m, 1); }
+    return out;
+  }
+  function jmbFmt(n){ return Math.round(n).toLocaleString('ja-JP'); }
+  function jmbSigned(n){ return (n>0?'+':n<0?'−':'') + jmbFmt(Math.abs(n)); }
+  function jmbK(v){ return Math.abs(v)>=10000 ? (v/10000).toLocaleString('ja-JP',{maximumFractionDigits:1})+'万' : jmbFmt(v); }
+  function jmbJp(d){ return `${+d.slice(0,4)}年${+d.slice(5,7)}月${+d.slice(8,10)}日`; }
+  function jmbNice(v){
+    if(v<=0) return 1;
+    const p = Math.pow(10, Math.floor(Math.log10(v))), f = v/p;
+    return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p;
+  }
+  function jmbSvg(tag, attrs){ const e = document.createElementNS('http:\/\/www.w3.org\/2000\/svg', tag); for(const k in attrs) e.setAttribute(k, attrs[k]); return e; }
+  function jmbTip(box, html, x, y){
+    const tip = box.querySelector('.jmb-tip'); tip.innerHTML = html; tip.style.display='block';
+    const left = Math.max(0, Math.min(box.clientWidth - tip.offsetWidth, x - tip.offsetWidth/2));
+    tip.style.left = left+'px'; tip.style.top = Math.max(0, y - tip.offsetHeight - 10)+'px';
+  }
+  function jmbHideTip(box){ box.querySelector('.jmb-tip').style.display='none'; }
+
+  // 期間: 'last12'（最終明細から12か月）、'YYYY'（暦年）、'all'
+  function jmbPeriodMonths(recs, period){
+    const first = recs[0].date.slice(0,7), last = recs[recs.length-1].date.slice(0,7);
+    let from = first, to = last;
+    if(period==='last12'){ from = addMonths(last, -11); if(from<first) from = first; }
+    else if(/^\d{4}$/.test(period)){ from = period+'-01'; to = period+'-12'; if(from<first) from=first; if(to>last) to=last; }
+    return jmbMonthRange(from+'-01', to+'-01');
+  }
+
+  function renderJmbHomeCard(){
+    const wrap = document.getElementById('jmbHomeWrap');
+    const recs = jmbRecords();
+    if(!recs.length){ wrap.style.display='none'; return; }
+    wrap.style.display='';
+    const lastBal = recs.slice().reverse().find(r=>r.balance!=null);
+    const lastDate = recs[recs.length-1].date;
+    const months = jmbPeriodMonths(recs, 'last12');
+    const earn = recs.filter(r=>r.date.slice(0,7)>=months[0] && r.total>0).reduce((s,r)=>s+r.total, 0);
+    // 直近12か月の残高推移（ミニグラフ）
+    const daily = {}; recs.forEach(r=>{ if(r.balance!=null && r.date.slice(0,7)>=months[0]) daily[r.date] = r.balance; });
+    const pts = Object.keys(daily).sort().map(d=>({ t:Date.parse(d), v:daily[d] }));
+    let spark = '';
+    if(pts.length>1){
+      const W=300, H=48, t0=pts[0].t, t1=pts[pts.length-1].t || t0+1, max=Math.max.apply(null, pts.map(p=>p.v)) || 1;
+      const x=(t)=> (t-t0)/((t1-t0)||1)*W, y=(v)=> 4 + (1-v/max)*(H-8);
+      let d = `M${x(pts[0].t).toFixed(1)},${y(pts[0].v).toFixed(1)}`;
+      for(let i=1;i<pts.length;i++) d += ` H${x(pts[i].t).toFixed(1)} V${y(pts[i].v).toFixed(1)}`;
+      spark = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+        <path d="${d} V${H} H0 Z" fill="var(--c1)" opacity="0.12"></path>
+        <path d="${d}" fill="none" stroke="var(--c1)" stroke-width="2" vector-effect="non-scaling-stroke"></path></svg>`;
+    }
+    document.getElementById('jmbHomeCard').innerHTML = `
+      <div class="row1">
+        <div><div class="budget-title" style="font-weight:400; color:var(--text-muted); font-size:11px;">有効マイル（${+lastDate.slice(5,7)}/${+lastDate.slice(8)}時点）</div>
+          <div class="big">${jmbFmt(lastBal ? lastBal.balance : 0)}<small>マイル</small></div></div>
+        <div class="side">直近12か月の獲得<b>+${jmbFmt(earn)}</b></div>
+      </div>${spark}`;
+  }
+
+  function renderJmb(){
+    const recs = jmbRecords();
+    const has = recs.length > 0;
+    document.getElementById('jmbEmpty').style.display = has ? 'none' : '';
+    document.getElementById('jmbBody').style.display = has ? '' : 'none';
+    if(!has) return;
+    const years = Array.from(new Set(recs.map(r=>r.date.slice(0,4)))).sort().reverse();
+    if(!jmb.period) jmb.period = 'last12';
+    document.getElementById('jmbYear').innerHTML =
+      `<option value="last12">直近12か月</option>` + years.map(y=>`<option value="${y}">${y}年</option>`).join('') + `<option value="all">全期間</option>`;
+    document.getElementById('jmbYear').value = jmb.period;
+
+    const months = jmbPeriodMonths(recs, jmb.period);
+    const inPeriod = recs.filter(r=>{ const m=r.date.slice(0,7); return m>=months[0] && m<=months[months.length-1]; });
+    const byMonth = {}; months.forEach(m=>byMonth[m] = { m, earn:0, use:0, n:0 });
+    let earn=0, use=0, fly=0, flyPts=0;
+    inPeriod.forEach(r=>{
+      const b = byMonth[r.date.slice(0,7)]; b.n++;
+      if(r.total>=0){ b.earn += r.total; earn += r.total; } else { b.use += -r.total; use += -r.total; }
+      fly += r.count; flyPts += r.flyon;
+    });
+    const lastBal = recs.slice().reverse().find(r=>r.balance!=null);
+    const unit = '<small>マイル</small>';
+    document.getElementById('jmbBalance').innerHTML = jmbFmt(lastBal ? lastBal.balance : 0) + unit;
+    document.getElementById('jmbPeriod').textContent = `${jmbJp(recs[recs.length-1].date)}時点・取り込み済み ${jmbJp(recs[0].date)}〜（${recs.length}件）`;
+    document.getElementById('jmbEarn').innerHTML = jmbFmt(earn) + unit;
+    document.getElementById('jmbUse').innerHTML = jmbFmt(use) + unit;
+    document.getElementById('jmbAvg').innerHTML = jmbFmt(earn / months.length) + unit;
+    document.getElementById('jmbFly').innerHTML = jmbFmt(fly) + '<small>回</small>' + (flyPts ? ` <small>${jmbFmt(flyPts)} pt</small>` : '');
+
+    jmb.recs = recs; jmb.inPeriod = inPeriod; jmb.months = months; jmb.byMonth = byMonth;
+    drawJmbMonth(); drawJmbBalance(); drawJmbCats(earn); drawJmbFlights(); setupJmbFilters(); drawJmbHist();
+  }
+  window.setJmbYear = function(v){ jmb.period = v; jmb.filter.month=''; renderJmb(); };
+
+  function drawJmbMonth(){
+    const box = document.getElementById('jmbMonthChart'); box.querySelectorAll('svg').forEach(s=>s.remove());
+    const data = jmb.months.map(m=>jmb.byMonth[m]);
+    const W = Math.max(300, box.clientWidth || 520), H = 230, L = 40, R = 6, T = 10, B = 24;
+    const maxE = Math.max.apply(null, data.map(d=>d.earn)), maxU = Math.max.apply(null, data.map(d=>d.use));
+    const step = jmbNice(Math.max(maxE, maxU, 1)/3);
+    const top = Math.ceil(maxE/step)*step || step, bot = Math.ceil(maxU/step)*step;
+    const y = (v)=> T + (top - v)/(top + bot)*(H - T - B);
+    const svg = jmbSvg('svg', { viewBox:`0 0 ${W} ${H}`, role:'img', 'aria-label':'月別の獲得マイルと減算マイル' });
+    for(let v=-bot; v<=top+1e-9; v+=step){
+      svg.appendChild(jmbSvg('line', { x1:L, x2:W-R, y1:y(v), y2:y(v), stroke: v===0 ? 'var(--baseline)' : 'var(--gridline)', 'stroke-width':1 }));
+      const t = jmbSvg('text', { x:L-6, y:y(v)+4, 'text-anchor':'end' }); t.textContent = jmbK(v); svg.appendChild(t);
+    }
+    const bw = (W-L-R)/data.length, barW = Math.max(5, Math.min(26, bw-6));
+    const every = data.length<=13 ? 1 : Math.ceil(data.length/12);
+    data.forEach((d,i)=>{
+      const cx = L + bw*i + bw/2, x = cx - barW/2;
+      if(d.earn>0) svg.appendChild(jmbSvg('path', { d: jmbBar(x, y(0)-1, barW, y(0)-1-y(d.earn), true), fill:'var(--c1)' }));
+      if(d.use>0) svg.appendChild(jmbSvg('path', { d: jmbBar(x, y(0)+1, barW, y(-d.use)-y(0)-1, false), fill:'var(--c6)' }));
+      if(i % every === 0){
+        const t = jmbSvg('text', { x:cx, y:H-6, 'text-anchor':'middle' });
+        t.textContent = (+d.m.slice(5,7)===1 || i===0) && data.length>12 ? `${d.m.slice(2,4)}/${+d.m.slice(5,7)}` : (+d.m.slice(5,7))+'月';
+        svg.appendChild(t);
+      }
+      const hit = jmbSvg('rect', { x:L+bw*i, y:T, width:bw, height:H-T-B, fill:'transparent', style:'cursor:pointer' });
+      const html = `<b>${monthLabel(d.m)}</b><div class="row"><i class="jmb-sw" style="background:var(--c1)"></i>獲得 ${jmbFmt(d.earn)}</div>` +
+        (d.use ? `<div class="row"><i class="jmb-sw" style="background:var(--c6)"></i>減算 ${jmbFmt(d.use)}</div>` : '') + `<div class="row">${d.n}件</div>`;
+      hit.addEventListener('pointerenter', ()=>jmbTip(box, html, cx/W*box.clientWidth, y(d.earn)/H*box.clientHeight));
+      hit.addEventListener('pointerleave', ()=>jmbHideTip(box));
+      hit.addEventListener('click', ()=>{ jmb.filter.month = d.m; jmb.filter.cat=''; jmb.limit=60; syncJmbFilters(); drawJmbHist(); document.getElementById('jmbHistCard').scrollIntoView({behavior:'smooth'}); });
+      svg.appendChild(hit);
+    });
+    box.appendChild(svg);
+    document.getElementById('jmbMonthTable').innerHTML = '<tr><th>月</th><th>獲得</th><th>減算</th><th>件数</th></tr>' +
+      data.map(d=>`<tr><td>${monthLabel(d.m)}</td><td>${jmbFmt(d.earn)}</td><td>${d.use ? jmbFmt(d.use) : '—'}</td><td>${d.n}</td></tr>`).join('');
+  }
+  function jmbBar(x, y0, w, h, up){
+    if(h<=0) return '';
+    const r = Math.min(4, h, w/2);
+    return up
+      ? `M${x},${y0} V${y0-h+r} Q${x},${y0-h} ${x+r},${y0-h} H${x+w-r} Q${x+w},${y0-h} ${x+w},${y0-h+r} V${y0} Z`
+      : `M${x},${y0} V${y0+h-r} Q${x},${y0+h} ${x+r},${y0+h} H${x+w-r} Q${x+w},${y0+h} ${x+w},${y0+h-r} V${y0} Z`;
+  }
+
+  function drawJmbBalance(){
+    const box = document.getElementById('jmbBalChart'); box.querySelectorAll('svg').forEach(s=>s.remove());
+    const daily = {}; jmb.inPeriod.forEach(r=>{ if(r.balance!=null) daily[r.date] = r.balance; });
+    const pts = Object.keys(daily).sort().map(d=>({ d, v:daily[d], t:Date.parse(d) }));
+    const card = document.getElementById('jmbBalCard');
+    if(pts.length<2){ card.style.display='none'; return; }
+    card.style.display='';
+    const W = Math.max(300, box.clientWidth || 520), H = 190, L = 40, R = 8, T = 10, B = 24;
+    const t0 = pts[0].t, t1 = pts[pts.length-1].t;
+    const maxV = Math.max.apply(null, pts.map(p=>p.v)) || 1;
+    const step = jmbNice(maxV/4), top = Math.ceil(maxV/step)*step;
+    const x = (t)=> L + (t-t0)/((t1-t0)||1)*(W-L-R), y = (v)=> T + (1 - v/top)*(H-T-B);
+    const svg = jmbSvg('svg', { viewBox:`0 0 ${W} ${H}`, role:'img', 'aria-label':'有効マイル残高の推移' });
+    for(let v=0; v<=top+1e-9; v+=step){
+      svg.appendChild(jmbSvg('line', { x1:L, x2:W-R, y1:y(v), y2:y(v), stroke: v===0 ? 'var(--baseline)' : 'var(--gridline)' }));
+      const tx = jmbSvg('text', { x:L-6, y:y(v)+4, 'text-anchor':'end' }); tx.textContent = jmbK(v); svg.appendChild(tx);
+    }
+    const every = jmb.months.length<=13 ? 1 : Math.ceil(jmb.months.length/12);
+    jmb.months.forEach((m,i)=>{
+      if(i % every) return;
+      const t = Date.parse(m+'-01'); if(t<t0) return;
+      const tx = jmbSvg('text', { x:x(t), y:H-6, 'text-anchor':'middle' }); tx.textContent = (+m.slice(5))+'月'; svg.appendChild(tx);
+    });
+    let d = `M${x(pts[0].t)},${y(pts[0].v)}`;
+    for(let i=1;i<pts.length;i++) d += ` H${x(pts[i].t)} V${y(pts[i].v)}`;
+    svg.appendChild(jmbSvg('path', { d: d + ` V${y(0)} H${x(pts[0].t)} Z`, fill:'var(--c1)', opacity:0.12 }));
+    svg.appendChild(jmbSvg('path', { d, fill:'none', stroke:'var(--c1)', 'stroke-width':2, 'stroke-linejoin':'round' }));
+    const last = pts[pts.length-1];
+    svg.appendChild(jmbSvg('circle', { cx:x(last.t), cy:y(last.v), r:4, fill:'var(--c1)', stroke:'var(--surface-2)', 'stroke-width':2 }));
+    const cross = jmbSvg('line', { y1:T, y2:H-B, stroke:'var(--baseline)', 'stroke-dasharray':'3 3', visibility:'hidden' });
+    const mk = jmbSvg('circle', { r:5, fill:'var(--c1)', stroke:'var(--surface-2)', 'stroke-width':2, visibility:'hidden' });
+    svg.appendChild(cross); svg.appendChild(mk);
+    const hit = jmbSvg('rect', { x:L, y:T, width:W-L-R, height:H-T-B, fill:'transparent' });
+    const move = (e)=>{
+      const rect = svg.getBoundingClientRect(), px = (e.clientX - rect.left)/rect.width*W;
+      const t = t0 + (px-L)/(W-L-R)*(t1-t0);
+      let p = pts[0]; for(const q of pts){ if(q.t<=t) p=q; else break; }
+      const cx = Math.max(L, Math.min(W-R, px));
+      cross.setAttribute('x1', cx); cross.setAttribute('x2', cx); cross.setAttribute('visibility','visible');
+      mk.setAttribute('cx', cx); mk.setAttribute('cy', y(p.v)); mk.setAttribute('visibility','visible');
+      jmbTip(box, `<b>${jmbJp(p.d)}</b>${jmbFmt(p.v)} マイル`, cx/W*rect.width, y(p.v)/H*rect.height);
+    };
+    hit.addEventListener('pointermove', move); hit.addEventListener('pointerdown', move);
+    hit.addEventListener('pointerleave', ()=>{ jmbHideTip(box); cross.setAttribute('visibility','hidden'); mk.setAttribute('visibility','hidden'); });
+    svg.appendChild(hit);
+    box.appendChild(svg);
+  }
+
+  function drawJmbCats(earnTotal){
+    const agg = {};
+    jmb.inPeriod.forEach(r=>{
+      if(r.cat==='award' || r.total<=0) return;
+      const a = agg[r.cat] || (agg[r.cat] = { key:r.cat, name:r.catName, sum:0, n:0 });
+      a.sum += r.total; a.n++;
+    });
+    const list = Object.values(agg).sort((a,b)=>b.sum-a.sum);
+    const max = list.length ? list[0].sum : 1;
+    document.getElementById('jmbCats').innerHTML = list.length ? list.map(a=>`
+      <div class="jmb-cat" onclick="jmbFilterCat('${a.key}')" role="button" tabindex="0">
+        <div class="n">${escapeHtml(a.name)}</div><div class="a">${jmbFmt(a.sum)}</div>
+        <div class="bar"><i style="width:${(a.sum/max*100).toFixed(1)}%"></i></div>
+        <div class="m">${(a.sum/(earnTotal||1)*100).toFixed(1)}%・${a.n}件</div>
+      </div>`).join('') : '<div class="empty-hint">この期間の獲得はありません</div>';
+  }
+  window.jmbFilterCat = function(key){
+    jmb.filter.cat = key; jmb.filter.month=''; jmb.limit=60; syncJmbFilters(); drawJmbHist();
+    document.getElementById('jmbHistCard').scrollIntoView({behavior:'smooth'});
+  };
+
+  function drawJmbFlights(){
+    const fl = jmb.inPeriod.filter(r=>r.cat==='flight' && /^JL\d+/.test(r.descN));
+    const card = document.getElementById('jmbFlightCard');
+    if(!fl.length){ card.style.display='none'; return; }
+    card.style.display='';
+    const sum = fl.reduce((s,r)=>s+r.total, 0), cnt = fl.reduce((s,r)=>s+r.count, 0);
+    document.getElementById('jmbFlightSub').textContent = `${fl.length}区間・獲得 ${jmbFmt(sum)} マイル・FLY ON 対象 ${cnt}回`;
+    document.getElementById('jmbFlightTable').innerHTML = '<tr><th>日付</th><th>便</th><th>区間</th><th class="num">マイル</th></tr>' +
+      fl.slice().reverse().map(r=>`<tr><td>${+r.date.slice(5,7)}/${+r.date.slice(8)}</td><td>${escapeHtml(r.descN)}</td><td>${escapeHtml(r.route)||'—'}</td><td class="num">${jmbFmt(r.total)}</td></tr>`).join('');
+  }
+
+  function setupJmbFilters(){
+    document.getElementById('jmbFMonth').innerHTML = '<option value="">すべての月</option>' +
+      jmb.months.slice().reverse().map(m=>`<option value="${m}">${monthLabel(m)}</option>`).join('');
+    const used = {}; jmb.inPeriod.forEach(r=>used[r.cat]=1);
+    document.getElementById('jmbFCat').innerHTML = '<option value="">すべての項目</option>' +
+      JMB_CATS.concat([JMB_AWARD]).filter(c=>used[c.key]).map(c=>`<option value="${c.key}">${escapeHtml(c.name)}</option>`).join('');
+    if(jmb.filter.month && jmb.months.indexOf(jmb.filter.month)===-1) jmb.filter.month='';
+    if(jmb.filter.cat && !used[jmb.filter.cat]) jmb.filter.cat='';
+    syncJmbFilters();
+  }
+  function syncJmbFilters(){
+    document.getElementById('jmbFMonth').value = jmb.filter.month;
+    document.getElementById('jmbFCat').value = jmb.filter.cat;
+  }
+  window.setJmbFilter = function(k, v){ jmb.filter[k] = k==='text' ? v.normalize('NFKC').toLowerCase() : v; jmb.limit=60; drawJmbHist(); };
+  window.jmbShowMore = function(){ jmb.limit += 100; drawJmbHist(); };
+
+  function drawJmbHist(){
+    const f = jmb.filter;
+    const rows = jmb.inPeriod.filter(r=>
+      (!f.month || r.date.indexOf(f.month)===0) && (!f.cat || r.cat===f.cat) &&
+      (!f.text || (r.descN + r.route).toLowerCase().indexOf(f.text)!==-1)).reverse();
+    const monthSum = {}; rows.forEach(r=>{ const m=r.date.slice(0,7); monthSum[m] = (monthSum[m]||0) + r.total; });
+    let html='', cur='';
+    rows.slice(0, jmb.limit).forEach(r=>{
+      const m = r.date.slice(0,7);
+      if(m!==cur){ cur=m; html += `<div class="jmb-mhead"><span>${monthLabel(m)}</span><span>${jmbSigned(monthSum[m])}</span></div>`; }
+      const sub = [r.catName, r.route].filter(Boolean).join('・');
+      html += `<div class="jmb-item"><div class="d">${+r.date.slice(5,7)}/${+r.date.slice(8)}</div>
+        <div class="c"><div class="n">${escapeHtml(r.descN)}</div><div class="k">${escapeHtml(sub)}</div></div>
+        <div class="amt ${r.total<0?'minus':''}">${jmbSigned(r.total)}${r.balance!=null ? `<small>残 ${jmbFmt(r.balance)}</small>` : ''}</div></div>`;
+    });
+    document.getElementById('jmbHist').innerHTML = html || '<div class="empty-hint">該当する履歴はありません</div>';
+    document.getElementById('jmbMore').style.display = rows.length > jmb.limit ? '' : 'none';
+  }
+  let jmbResizeTimer=null;
+  window.addEventListener('resize', ()=>{ clearTimeout(jmbResizeTimer); jmbResizeTimer = setTimeout(()=>{ if(state.screen==='jmb' && jmb.months){ drawJmbMonth(); drawJmbBalance(); } }, 150); });
 
   // ================= 共通 =================
   function setSyncStatus(msg){
