@@ -222,6 +222,10 @@
   .cash-row input[type=number]{width:120px;}
   .cash-row input{padding:9px 10px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); color:var(--text-primary); font-size:14px;}
   .cash-del{background:none; border:none; color:var(--text-muted); font-size:18px; cursor:pointer; padding:4px 8px;}
+  .cash-move{background:var(--surface-2); border:1px solid var(--border); color:var(--text-primary); border-radius:10px; width:40px; height:40px; font-size:14px; cursor:pointer; flex-shrink:0;}
+  .cash-move:disabled{opacity:.3; cursor:default;}
+  .cash-sort-bar{display:flex; justify-content:flex-end; margin-bottom:8px;}
+  .cash-sort-bar .btn{padding:6px 14px; font-size:13px;}
   .cash-total{display:flex; justify-content:space-between; font-weight:700; padding:12px 4px; border-top:1px solid var(--border); margin-top:8px;}
 
   .genre-group{margin-bottom:18px;}
@@ -331,8 +335,9 @@
     </div>
     <div class="warning-box" id="cashWarning"></div>
     <p class="hint" id="cashVirtualHint" style="display:none;font-size:12px;color:var(--text-muted);margin:0 0 8px;">この月はまだカウントしていません。設定画面の「現金チェックの項目」を表示しています（入力すると保存されます）。</p>
+    <div class="cash-sort-bar"><button class="btn ghost" id="cashSortBtn" onclick="toggleCashSort()">並び替え</button></div>
     <div id="cashRows"></div>
-    <button class="btn ghost" style="width:100%; margin-top:6px;" onclick="addCashRow()">＋ 行を追加</button>
+    <button class="btn ghost" id="cashAddBtn" style="width:100%; margin-top:6px;" onclick="addCashRow()">＋ 行を追加</button>
     <div class="cash-total"><span>合計</span><span id="cashTotal">¥0</span></div>
     <p class="hint" style="font-size:12px;color:var(--text-muted);">口座残高や立て替え分など、現金と突き合わせたい項目を自由に追加してください（元Excelの「現金チェック」と同じ考え方です）。</p>
   </section>
@@ -1291,12 +1296,18 @@
   function renderCash(){
     const rows = state.cashByMonth[state.cashMonth] || [];
     const wrap = document.getElementById('cashRows');
-    wrap.innerHTML = rows.map(r=>`
+    const sorting = !!state.cashSorting;
+    // 並び替えモード中は×の代わりに▲▼を表示する（細い画面で誤って削除しないよう、通常時と切り替える）
+    wrap.innerHTML = rows.map((r,i)=>`
       <div class="cash-row" data-id="${r.id}">
         <input type="text" value="${escapeAttr(r.label)}" placeholder="項目名" onchange="updateCashRow('${r.id}','label',this.value)">
-        <input type="number" inputmode="numeric" value="${Number(r.amount)||''}" placeholder="0" onchange="updateCashRow('${r.id}','amount',this.value)">
-        <button class="cash-del" onclick="deleteCashRow('${r.id}')">×</button>
+        <input type="number" inputmode="numeric" value="${Number(r.amount)||''}" placeholder="0" onchange="updateCashRow('${r.id}','amount',this.value)"${sorting?' style="width:90px;"':''}>
+        ${sorting
+          ? `<button class="cash-move" aria-label="上へ" onclick="moveCashRow('${r.id}',-1)"${i===0?' disabled':''}>▲</button><button class="cash-move" aria-label="下へ" onclick="moveCashRow('${r.id}',1)"${i===rows.length-1?' disabled':''}>▼</button>`
+          : `<button class="cash-del" onclick="deleteCashRow('${r.id}')">×</button>`}
       </div>`).join('');
+    document.getElementById('cashSortBtn').textContent = sorting ? '完了' : '並び替え';
+    document.getElementById('cashAddBtn').style.display = sorting ? 'none' : '';
     const total = cashSum(rows);
     document.getElementById('cashTotal').textContent = yen(total);
     document.getElementById('cashVirtualHint').style.display = state.cashVirtual[state.cashMonth] ? 'block' : 'none';
@@ -1362,6 +1373,35 @@
     cacheSet('kakeibo-cash-'+month, rows);
     await state.cashPending[month];
     await apiWrite('CashCheck','delete',{id});
+  };
+  window.toggleCashSort = function(){
+    state.cashSorting = !state.cashSorting;
+    renderCash();
+  };
+  // 隣の行と入れ替え、sortOrderを10刻みで振り直して変わった行だけ保存する
+  window.moveCashRow = async function(id, dir){
+    const month = state.cashMonth;
+    const rows = state.cashByMonth[month] || [];
+    const i = rows.findIndex(r=>r.id===id);
+    const j = i + dir;
+    if(i<0 || j<0 || j>=rows.length) return;
+    state.cashEditSeq++;
+    [rows[i], rows[j]] = [rows[j], rows[i]];
+    const changed = [];
+    rows.forEach((r,k)=>{
+      const order = (k+1)*10;
+      if(Number(r.sortOrder)!==order){ r.sortOrder = order; changed.push(r); }
+    });
+    renderCash();
+    if(state.cashVirtual[month]) return;
+    cacheSet('kakeibo-cash-'+month, rows);
+    // 連打しても到着順が前後しないよう直列に送る（送信時点の最新のsortOrderを使う）
+    const prev = state.cashSortQueue || Promise.resolve();
+    state.cashSortQueue = prev.then(async ()=>{
+      await state.cashPending[month];
+      await Promise.all(changed.map(r=>apiWrite('CashCheck','update',{item:{id:r.id, sortOrder:r.sortOrder}})));
+    });
+    await state.cashSortQueue;
   };
 
   // ===== 設定画面: 現金チェックの項目 =====
