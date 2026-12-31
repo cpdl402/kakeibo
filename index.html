@@ -357,6 +357,27 @@
   .jmb-flights th, .jmb-flights td{padding:7px 4px; border-bottom:1px solid var(--gridline); text-align:left;}
   .jmb-flights th{font-size:11px; color:var(--text-muted); font-weight:600;}
   .jmb-flights .num{text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap;}
+  .jmb-tabbar{
+    position:sticky; top:var(--jmb-sticky-top, 61px); z-index:4; background:var(--surface-0);
+    margin:-14px -16px 10px; padding:10px 16px 8px; border-bottom:1px solid var(--border);
+  }
+  .jmb-tabs{display:flex; background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:3px; gap:3px;}
+  .jmb-tabs button{
+    flex:1; min-height:40px; border:none; border-radius:9px; background:none; color:var(--text-secondary);
+    font-size:14px; font-weight:600; cursor:pointer;
+  }
+  .jmb-tabs button.on{background:var(--c1); color:#fff;}
+  .jmb-period-row{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:8px;}
+  .jmb-period-row select{
+    min-height:36px; border:1px solid var(--border); border-radius:10px; padding:0 10px;
+    background:var(--surface-2); color:var(--text-primary); font-size:13px;
+  }
+  .jmb-import-btn{
+    display:inline-flex; align-items:center; gap:6px; min-height:36px; padding:0 12px; border-radius:10px;
+    border:1px solid var(--border); background:var(--surface-2); color:var(--c1); font-size:13px; font-weight:600; cursor:pointer;
+  }
+  .jmb-panel{display:none;}
+  .jmb-panel.on{display:block;}
   .jmb-home{cursor:pointer;}
   .jmb-home .row1{display:flex; justify-content:space-between; align-items:flex-end; gap:10px;}
   .jmb-home .big{font-size:26px; font-weight:700; font-variant-numeric:tabular-nums; line-height:1.1;}
@@ -551,13 +572,27 @@
     </div>
 
     <div id="jmbBody" style="display:none;">
+      <div class="jmb-tabbar" id="jmbTabbar">
+        <div class="jmb-tabs" role="tablist">
+          <button type="button" role="tab" data-tab="overview" onclick="setJmbTab('overview')">概要</button>
+          <button type="button" role="tab" data-tab="analysis" onclick="setJmbTab('analysis')">分析</button>
+          <button type="button" role="tab" data-tab="flight" onclick="setJmbTab('flight')">搭乗</button>
+          <button type="button" role="tab" data-tab="history" onclick="setJmbTab('history')">履歴</button>
+        </div>
+        <div class="jmb-period-row">
+          <select id="jmbYear" onchange="setJmbYear(this.value)" aria-label="集計する期間"></select>
+          <button type="button" class="jmb-import-btn" onclick="pickMilesFile()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"></path><polyline points="7 10 12 15 17 10"></polyline><path d="M4 19h16"></path></svg>取り込む
+          </button>
+        </div>
+      </div>
+      <p class="hint" id="jmbImportStatus" style="margin:0 2px 8px;"></p>
+
+      <div class="jmb-panel" data-panel="overview">
       <div class="jmb-card jmb-hero">
         <div class="label">現在の有効マイル</div>
         <div class="value" id="jmbBalance">0</div>
         <div class="period" id="jmbPeriod"></div>
-        <div class="filter-row" style="margin:12px 0 0;">
-          <select id="jmbYear" onchange="setJmbYear(this.value)" aria-label="集計する期間"></select>
-        </div>
         <div class="jmb-tiles">
           <div class="jmb-tile"><div class="t"><i class="jmb-sw" style="background:var(--c1)"></i>獲得</div><div class="v" id="jmbEarn">0</div></div>
           <div class="jmb-tile"><div class="t"><i class="jmb-sw" style="background:var(--c6)"></i>特典交換などで減算</div><div class="v" id="jmbUse">0</div></div>
@@ -573,7 +608,9 @@
         <div class="jmb-chart" id="jmbMonthChart"><div class="jmb-tip"></div></div>
         <details><summary>表で見る</summary><table class="tbl" id="jmbMonthTable"></table></details>
       </div>
+      </div>
 
+      <div class="jmb-panel" data-panel="analysis">
       <div class="jmb-card" id="jmbBalCard">
         <h3>有効マイル残高の推移</h3>
         <p class="hint">各日の最終残高。なぞると日付ごとの残高を表示。</p>
@@ -585,13 +622,18 @@
         <p class="hint">項目をタップすると、その履歴に絞り込みます。</p>
         <div id="jmbCats"></div>
       </div>
+      </div>
 
+      <div class="jmb-panel" data-panel="flight">
       <div class="jmb-card" id="jmbFlightCard">
         <h3>搭乗履歴</h3>
         <p class="hint" id="jmbFlightSub"></p>
         <div style="overflow-x:auto;"><table class="jmb-flights" id="jmbFlightTable"></table></div>
       </div>
+      <div class="empty-hint" id="jmbFlightEmpty" style="display:none;">この期間の搭乗はありません</div>
+      </div>
 
+      <div class="jmb-panel" data-panel="history">
       <div class="jmb-card" id="jmbHistCard">
         <h3>マイル履歴</h3>
         <div class="jmb-filters" style="margin-top:10px;">
@@ -602,12 +644,7 @@
         <div id="jmbHist"></div>
         <button class="btn ghost" id="jmbMore" style="width:100%; margin-top:10px;" onclick="jmbShowMore()">もっと見る</button>
       </div>
-
-      <div class="jmb-card">
-        <h3>履歴の取り込み</h3>
-        <p class="hint">JMBのマイル履歴（CSV / Excel）を選ぶと、すでに取り込み済みの明細を飛ばして新しい分だけ追加します。毎年1回まとめて取り込めばOKです。</p>
-        <button class="btn ghost" style="width:100%;" onclick="pickMilesFile()">履歴ファイルを取り込む</button>
-        <p class="hint" id="jmbImportStatus"></p>
+      <p class="hint" style="margin:4px 2px 0;">「取り込む」でJMBのマイル履歴（CSV / Excel）を選ぶと、取り込み済みの明細を飛ばして新しい分だけ追加します。毎年1回まとめて取り込めばOKです。</p>
       </div>
     </div>
     <input type="file" id="milesFile" accept=".csv,.xlsx,.xls" style="display:none;" onchange="importMilesFile(this.files[0])">
@@ -642,7 +679,7 @@
 
 <div class="drawer-overlay" id="drawer" onclick="if(event.target===this) closeDrawer()">
   <nav class="drawer" aria-label="メニュー">
-    <div class="drawer-head"><span>メニュー</span>
+    <div class="drawer-head"><span>MENU</span>
       <button class="menu-btn" type="button" onclick="closeDrawer()" aria-label="閉じる" style="margin:0;">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg>
       </button>
@@ -1977,7 +2014,24 @@
     { key:'camp',   name:'キャンペーン・その他',          test:()=>true },
   ];
   const JMB_AWARD = { key:'award', name:'特典交換' };
-  const jmb = { filter:{ month:'', cat:'', text:'' }, limit:60, period:'' };
+  const jmb = { filter:{ month:'', cat:'', text:'' }, limit:60, period:'', tab:'overview' };
+  // JMB画面のタブ（概要・分析・搭乗・履歴）。グラフは表示中のタブだけ描き直す（非表示中は幅が0で描けないため）
+  window.setJmbTab = function(tab, keepScroll){
+    jmb.tab = tab;
+    document.querySelectorAll('#jmbTabbar .jmb-tabs button').forEach(b=>{
+      const on = b.dataset.tab===tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on);
+    });
+    document.querySelectorAll('#screen-jmb .jmb-panel').forEach(p=>p.classList.toggle('on', p.dataset.panel===tab));
+    if(jmb.months){
+      if(tab==='overview') drawJmbMonth();
+      if(tab==='analysis') drawJmbBalance();
+    }
+    if(!keepScroll) window.scrollTo(0, 0);
+  };
+  function jmbStickyTop(){
+    const h = document.querySelector('.app-header');
+    if(h) document.documentElement.style.setProperty('--jmb-sticky-top', h.offsetHeight + 'px');
+  }
   state.miles = cacheGet('kakeibo-miles', null);
 
   async function loadMiles(){
@@ -1986,6 +2040,7 @@
     return state.miles;
   }
   async function refreshJmb(){
+    document.getElementById('jmbImportStatus').textContent = '';
     renderJmb();
     setSyncStatus('同期中…');
     await loadMiles();
@@ -2219,7 +2274,9 @@
     document.getElementById('jmbFly').innerHTML = jmbFmt(fly) + '<small>回</small>' + (flyPts ? ` <small>${jmbFmt(flyPts)} pt</small>` : '');
 
     jmb.recs = recs; jmb.inPeriod = inPeriod; jmb.months = months; jmb.byMonth = byMonth;
-    drawJmbMonth(); drawJmbBalance(); drawJmbCats(earn); drawJmbFlights(); setupJmbFilters(); drawJmbHist();
+    drawJmbCats(earn); drawJmbFlights(); setupJmbFilters(); drawJmbHist();
+    jmbStickyTop();
+    setJmbTab(jmb.tab, true);
   }
   window.setJmbYear = function(v){ jmb.period = v; jmb.filter.month=''; renderJmb(); };
 
@@ -2252,7 +2309,7 @@
         (d.use ? `<div class="row"><i class="jmb-sw" style="background:var(--c6)"></i>減算 ${jmbFmt(d.use)}</div>` : '') + `<div class="row">${d.n}件</div>`;
       hit.addEventListener('pointerenter', ()=>jmbTip(box, html, cx/W*box.clientWidth, y(d.earn)/H*box.clientHeight));
       hit.addEventListener('pointerleave', ()=>jmbHideTip(box));
-      hit.addEventListener('click', ()=>{ jmb.filter.month = d.m; jmb.filter.cat=''; jmb.limit=60; syncJmbFilters(); drawJmbHist(); document.getElementById('jmbHistCard').scrollIntoView({behavior:'smooth'}); });
+      hit.addEventListener('click', ()=>{ jmbHideTip(box); jmb.filter.month = d.m; jmb.filter.cat=''; jmb.limit=60; syncJmbFilters(); drawJmbHist(); setJmbTab('history'); });
       svg.appendChild(hit);
     });
     box.appendChild(svg);
@@ -2333,12 +2390,13 @@
   }
   window.jmbFilterCat = function(key){
     jmb.filter.cat = key; jmb.filter.month=''; jmb.limit=60; syncJmbFilters(); drawJmbHist();
-    document.getElementById('jmbHistCard').scrollIntoView({behavior:'smooth'});
+    setJmbTab('history');
   };
 
   function drawJmbFlights(){
     const fl = jmb.inPeriod.filter(r=>r.cat==='flight' && /^JL\d+/.test(r.descN));
     const card = document.getElementById('jmbFlightCard');
+    document.getElementById('jmbFlightEmpty').style.display = fl.length ? 'none' : '';
     if(!fl.length){ card.style.display='none'; return; }
     card.style.display='';
     const sum = fl.reduce((s,r)=>s+r.total, 0), cnt = fl.reduce((s,r)=>s+r.count, 0);
@@ -2383,7 +2441,7 @@
     document.getElementById('jmbMore').style.display = rows.length > jmb.limit ? '' : 'none';
   }
   let jmbResizeTimer=null;
-  window.addEventListener('resize', ()=>{ clearTimeout(jmbResizeTimer); jmbResizeTimer = setTimeout(()=>{ if(state.screen==='jmb' && jmb.months){ drawJmbMonth(); drawJmbBalance(); } }, 150); });
+  window.addEventListener('resize', ()=>{ clearTimeout(jmbResizeTimer); jmbResizeTimer = setTimeout(()=>{ if(state.screen==='jmb' && jmb.months){ jmbStickyTop(); if(jmb.tab==='overview') drawJmbMonth(); if(jmb.tab==='analysis') drawJmbBalance(); } }, 150); });
 
   // ================= 共通 =================
   function setSyncStatus(msg){
