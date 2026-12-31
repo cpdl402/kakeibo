@@ -576,7 +576,6 @@
         <div class="jmb-tabs" role="tablist">
           <button type="button" role="tab" data-tab="overview" onclick="setJmbTab('overview')">概要</button>
           <button type="button" role="tab" data-tab="analysis" onclick="setJmbTab('analysis')">分析</button>
-          <button type="button" role="tab" data-tab="flight" onclick="setJmbTab('flight')">搭乗</button>
           <button type="button" role="tab" data-tab="history" onclick="setJmbTab('history')">履歴</button>
         </div>
         <div class="jmb-period-row">
@@ -624,15 +623,6 @@
       </div>
       </div>
 
-      <div class="jmb-panel" data-panel="flight">
-      <div class="jmb-card" id="jmbFlightCard">
-        <h3>搭乗履歴</h3>
-        <p class="hint" id="jmbFlightSub"></p>
-        <div style="overflow-x:auto;"><table class="jmb-flights" id="jmbFlightTable"></table></div>
-      </div>
-      <div class="empty-hint" id="jmbFlightEmpty" style="display:none;">この期間の搭乗はありません</div>
-      </div>
-
       <div class="jmb-panel" data-panel="history">
       <div class="jmb-card" id="jmbHistCard">
         <h3>マイル履歴</h3>
@@ -650,7 +640,44 @@
     <input type="file" id="milesFile" accept=".csv,.xlsx,.xls" style="display:none;" onchange="importMilesFile(this.files[0])">
   </section>
 
-  <button class="fab" id="fab" onclick="openInputModal()">＋</button>
+  <!-- 搭乗記録（JMBとは独立、航空会社を問わない） -->
+  <section class="screen" id="screen-flight">
+    <div class="jmb-period-row" style="margin:0 0 12px;">
+      <select id="flYear" onchange="setFlightYear(this.value)" aria-label="集計する年"></select>
+      <button type="button" class="jmb-import-btn" id="flFromJmbBtn" onclick="syncFlightsFromStoredMiles()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"></path><polyline points="7 10 12 15 17 10"></polyline><path d="M4 19h16"></path></svg>JMBからJAL便を追加
+      </button>
+    </div>
+    <div class="jmb-card" id="flEmpty" style="display:none; text-align:center;">
+      <h3>搭乗記録がまだありません</h3>
+      <p class="hint" style="margin:8px 0 14px;">右下の「＋」から搭乗した便を追加できます。JMBのマイル履歴を取り込むと、JAL便は自動で追加されます。</p>
+    </div>
+    <div id="flBody" style="display:none;">
+      <div class="jmb-tiles" style="margin:0 0 12px;">
+        <div class="jmb-tile"><div class="t">搭乗区間</div><div class="v" id="flCount">0</div></div>
+        <div class="jmb-tile"><div class="t">航空会社</div><div class="v" id="flAirlines">0</div></div>
+        <div class="jmb-tile"><div class="t">訪れた空港</div><div class="v" id="flAirports">0</div></div>
+        <div class="jmb-tile"><div class="t">獲得マイル（記録分）</div><div class="v" id="flMiles">0</div></div>
+      </div>
+      <div class="jmb-card">
+        <h3>航空会社別</h3>
+        <p class="hint">区間数の多い順。</p>
+        <div id="flByAirline"></div>
+      </div>
+      <div class="jmb-card">
+        <h3>よく使う路線</h3>
+        <p class="hint">往復はまとめて数えています（上位5件）。</p>
+        <div id="flByRoute"></div>
+      </div>
+      <div class="jmb-card">
+        <h3>搭乗履歴</h3>
+        <p class="hint">タップで編集・削除できます。</p>
+        <div id="flList"></div>
+      </div>
+    </div>
+  </section>
+
+  <button class="fab" id="fab" onclick="onFab()">＋</button>
 
   <nav class="bottom-nav">
     <button class="nav-btn" data-screen="cash" onclick="navigate('cash')" aria-label="Check"><span class="ic ic-check"></span></button>
@@ -694,6 +721,8 @@
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></svg>Breakdown</button>
     <button class="drawer-item" data-screen="jmb" onclick="navigate('jmb')">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"></path></svg>JMB</button>
+    <button class="drawer-item" data-screen="flight" onclick="navigate('flight')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9h20v3a2 2 0 0 0 0 4v3H2v-3a2 2 0 0 0 0-4z"></path><line x1="15" y1="9" x2="15" y2="19" stroke-dasharray="2 2"></line></svg>Flight</button>
     <div class="drawer-sep"></div>
     <button class="drawer-item" data-screen="settings" onclick="navigate('settings')">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>Setting</button>
@@ -724,6 +753,32 @@
     </div>
   </div>
 </div>
+
+<div class="modal-overlay" id="flightModal">
+  <div class="modal">
+    <h2 id="flightModalTitle">搭乗を追加</h2>
+    <div class="field"><label>日付</label><input type="date" id="flDate"></div>
+    <div class="field"><label>航空会社</label><input type="text" id="flAirline" list="flAirlineList" placeholder="例）JL、NH、またはJAL・ANA" autocomplete="off"></div>
+    <div class="field"><label>便名（任意）</label><input type="text" id="flNo" placeholder="例）JL589" autocomplete="off" autocapitalize="characters"></div>
+    <div class="row-flex">
+      <div class="field" style="flex:1; min-width:0;"><label>出発</label><input type="text" id="flFrom" list="flAirportList" placeholder="例）HND・羽田" autocomplete="off"></div>
+      <button type="button" class="icon-btn" style="align-self:center; margin-top:8px; flex:none; width:44px; height:44px;" onclick="swapFlightRoute()" aria-label="出発と到着を入れ替え">⇄</button>
+      <div class="field" style="flex:1; min-width:0;"><label>到着</label><input type="text" id="flTo" list="flAirportList" placeholder="例）KOJ・鹿児島" autocomplete="off"></div>
+    </div>
+    <div class="field"><label>座席（任意）</label><input type="text" id="flSeat" placeholder="例）19K" autocomplete="off" autocapitalize="characters"></div>
+    <div class="field"><label>獲得マイル（任意）</label><input type="number" id="flMilesInput" inputmode="numeric" min="0" step="1" placeholder="0"></div>
+    <div class="field"><label>備考（任意）</label><input type="text" id="flMemo" placeholder="例）Operation J-AIR、旅行など"></div>
+    <div class="modal-actions">
+      <button class="btn ghost" onclick="closeFlightModal()">キャンセル</button>
+      <button class="btn primary" onclick="saveFlight()">保存</button>
+    </div>
+    <div class="modal-actions" id="flDeleteRow" style="display:none;">
+      <button class="btn danger" style="width:100%;" onclick="deleteFlight()">この記録を削除</button>
+    </div>
+  </div>
+</div>
+<datalist id="flAirlineList"></datalist>
+<datalist id="flAirportList"></datalist>
 
 <div class="toast" id="toast"></div>
 
@@ -999,7 +1054,9 @@
   }
 
   // ================= 画面遷移 =================
-  const TITLES = { home:'Home', calendar:'Calendar', cash:'Check', yearly:'Breakdown', jmb:'JMB', settings:'Setting' };
+  const TITLES = { home:'Home', calendar:'Calendar', cash:'Check', yearly:'Breakdown', jmb:'JMB', flight:'Flight', settings:'Setting' };
+  // FABは画面に応じて開くモーダルを切り替える（Flight画面では搭乗の追加）
+  window.onFab = function(){ if(state.screen==='flight') openFlightModal(); else openInputModal(); };
   window.navigate = function(screen){
     const changed = state.screen !== screen;
     state.screen = screen;
@@ -1015,6 +1072,7 @@
     if(screen==='cash') refreshCash();
     if(screen==='yearly') refreshYearly();
     if(screen==='jmb') refreshJmb();
+    if(screen==='flight') refreshFlights();
   };
   window.openDrawer = function(){ document.getElementById('drawer').classList.add('active'); };
   window.closeDrawer = function(){ document.getElementById('drawer').classList.remove('active'); };
@@ -2145,7 +2203,10 @@
         items.push(Object.assign({ id: uid(), seq: ++seq, importedAt: now }, r));
       });
       const skipped = recs.length - items.length;
-      if(!items.length){ setSyncStatus(''); say(`新しい明細はありませんでした（${recs.length}件すべて取り込み済み）`); return; }
+      if(!items.length){
+        const fr = await syncFlightsFromMiles(recs);
+        setSyncStatus(''); say(`新しい明細はありませんでした（${recs.length}件すべて取り込み済み）` + flightSyncMsg(fr)); return;
+      }
       const chunk = 200;
       for(let i=0;i<items.length;i+=chunk){
         setSyncStatus(`送信中… ${Math.min(i+chunk, items.length)} / ${items.length}`);
@@ -2153,8 +2214,9 @@
         if(!ok){ setSyncStatus(''); say(`${i}件まで取り込んだところで失敗しました。もう一度取り込むと続きから追加されます。`); await loadMiles(); renderJmb(); return; }
       }
       state.miles = existing.concat(items); cacheSet('kakeibo-miles', state.miles);
+      const fr = await syncFlightsFromMiles(recs);
       setSyncStatus('');
-      say(`${items.length}件を追加しました` + (skipped ? `（取り込み済みの${skipped}件は飛ばしました）` : ''));
+      say(`${items.length}件を追加しました` + (skipped ? `（取り込み済みの${skipped}件は飛ばしました）` : '') + flightSyncMsg(fr));
       jmb.period = '';
       renderJmb();
     }catch(e){
@@ -2274,7 +2336,7 @@
     document.getElementById('jmbFly').innerHTML = jmbFmt(fly) + '<small>回</small>' + (flyPts ? ` <small>${jmbFmt(flyPts)} pt</small>` : '');
 
     jmb.recs = recs; jmb.inPeriod = inPeriod; jmb.months = months; jmb.byMonth = byMonth;
-    drawJmbCats(earn); drawJmbFlights(); setupJmbFilters(); drawJmbHist();
+    drawJmbCats(earn); setupJmbFilters(); drawJmbHist();
     jmbStickyTop();
     setJmbTab(jmb.tab, true);
   }
@@ -2393,17 +2455,6 @@
     setJmbTab('history');
   };
 
-  function drawJmbFlights(){
-    const fl = jmb.inPeriod.filter(r=>r.cat==='flight' && /^JL\d+/.test(r.descN));
-    const card = document.getElementById('jmbFlightCard');
-    document.getElementById('jmbFlightEmpty').style.display = fl.length ? 'none' : '';
-    if(!fl.length){ card.style.display='none'; return; }
-    card.style.display='';
-    const sum = fl.reduce((s,r)=>s+r.total, 0), cnt = fl.reduce((s,r)=>s+r.count, 0);
-    document.getElementById('jmbFlightSub').textContent = `${fl.length}区間・獲得 ${jmbFmt(sum)} マイル・FLY ON 対象 ${cnt}回`;
-    document.getElementById('jmbFlightTable').innerHTML = '<tr><th>日付</th><th>便</th><th>区間</th><th class="num">マイル</th></tr>' +
-      fl.slice().reverse().map(r=>`<tr><td>${+r.date.slice(5,7)}/${+r.date.slice(8)}</td><td>${escapeHtml(r.descN)}</td><td>${escapeHtml(r.route)||'—'}</td><td class="num">${jmbFmt(r.total)}</td></tr>`).join('');
-  }
 
   function setupJmbFilters(){
     document.getElementById('jmbFMonth').innerHTML = '<option value="">すべての月</option>' +
@@ -2442,6 +2493,239 @@
   }
   let jmbResizeTimer=null;
   window.addEventListener('resize', ()=>{ clearTimeout(jmbResizeTimer); jmbResizeTimer = setTimeout(()=>{ if(state.screen==='jmb' && jmb.months){ jmbStickyTop(); if(jmb.tab==='overview') drawJmbMonth(); if(jmb.tab==='analysis') drawJmbBalance(); } }, 150); });
+
+  // ================= 搭乗記録（Flights） =================
+  // JMBとは独立。航空会社・空港はIATAコードで保存し、表示時に日本語名を添える。
+  // 手動入力のほか、JMB取り込み時にJAL便を自動追加する（同じ日付・便名があれば追加せず、マイル未記入なら補う）。
+  const AIRLINES = {
+    JL:'JAL', NH:'ANA', NU:'JTA', MM:'Peach', GK:'ジェットスター・ジャパン', BC:'スカイマーク', '6J':'ソラシドエア',
+    HD:'AIRDO', '7G':'スターフライヤー', IJ:'スプリング・ジャパン', FW:'フジドリームエアラインズ',
+    CX:'キャセイパシフィック', UO:'香港エクスプレス', HX:'香港航空', CI:'チャイナエアライン', BR:'エバー航空',
+    IT:'タイガーエア台湾', KE:'大韓航空', OZ:'アシアナ航空', '7C':'チェジュ航空', SQ:'シンガポール航空', TG:'タイ国際航空',
+  };
+  const AIRLINE_ALIASES = { 'JAL':'JL', '日本航空':'JL', 'ANA':'NH', '全日空':'NH', 'キャセイ':'CX', '香港エクスプレス':'UO' };
+  const AIRPORTS = {
+    HND:'羽田', NRT:'成田', KIX:'関西', ITM:'伊丹', UKB:'神戸', NGO:'中部', CTS:'新千歳', HKD:'函館', AKJ:'旭川',
+    SDJ:'仙台', KMQ:'小松', IZO:'出雲', HIJ:'広島', OKJ:'岡山', TAK:'高松', MYJ:'松山', KCZ:'高知',
+    FUK:'福岡', KKJ:'北九州', NGS:'長崎', KMJ:'熊本', OIT:'大分', KMI:'宮崎', KOJ:'鹿児島',
+    TKN:'徳之島', OKE:'沖永良部', ASJ:'奄美', KUM:'屋久島', TNE:'種子島', RNJ:'与論', KKX:'喜界',
+    OKA:'那覇', ISG:'石垣', MMY:'宮古',
+    TPE:'台北（桃園）', TSA:'台北（松山）', HKG:'香港', ICN:'ソウル（仁川）', GMP:'ソウル（金浦）', BKK:'バンコク', SIN:'シンガポール',
+  };
+  const AIRPORT_ALIASES = { '札幌':'CTS', '沖縄':'OKA', '大阪':'ITM', '名古屋':'NGO', '奄美大島':'ASJ' };
+  const fl = { year:'all' };
+  state.flights = cacheGet('kakeibo-flights', null);
+
+  function airlineCode(v){
+    const s = String(v||'').normalize('NFKC').trim(); if(!s) return '';
+    const up = s.toUpperCase();
+    if(AIRLINES[up]) return up;
+    if(AIRLINE_ALIASES[up]) return AIRLINE_ALIASES[up];
+    const hit = Object.keys(AIRLINES).find(k=>AIRLINES[k]===s) || Object.keys(AIRLINE_ALIASES).find(k=>k===s);
+    return hit ? (AIRLINES[hit] ? hit : AIRLINE_ALIASES[hit]) : s;
+  }
+  function airportCode(v){
+    const s = String(v||'').normalize('NFKC').trim(); if(!s) return '';
+    const up = s.toUpperCase();
+    if(AIRPORTS[up]) return up;
+    if(AIRPORT_ALIASES[s]) return AIRPORT_ALIASES[s];
+    const hit = Object.keys(AIRPORTS).find(k=>AIRPORTS[k]===s || AIRPORTS[k].replace(/（.*）/,'')===s);
+    return hit || s;
+  }
+  function airlineName(c){ return AIRLINES[c] || c || '—'; }
+  function airportName(c){ return AIRPORTS[c] || c || '—'; }
+  function normFlightNo(v){
+    const s = String(v||'').normalize('NFKC').toUpperCase().replace(/\s+/g,'');
+    const m = s.match(/^([A-Z0-9]{2})0*(\d+)$/);
+    return m ? m[1] + m[2] : s;
+  }
+
+  async function loadFlights(){
+    const fresh = await apiList('Flights', {});
+    if(fresh){ state.flights = fresh; cacheSet('kakeibo-flights', fresh); }
+    return state.flights;
+  }
+  async function refreshFlights(){
+    renderFlights();
+    setSyncStatus('同期中…');
+    await Promise.all([loadFlights(), loadMiles()]);
+    renderFlights();
+    setSyncStatus('');
+  }
+  function flightRecords(){
+    return (state.flights||[]).map(f=>({
+      id:f.id, date: milesDate(f.date) || String(f.date||''), airline: String(f.airline||''), flightNo: String(f.flightNo||''),
+      from: String(f.from||''), to: String(f.to||''), seat: String(f.seat||''), miles: milesNum(f.miles), memo: String(f.memo||''), source: String(f.source||''),
+    })).sort((a,b)=> a.date<b.date ? -1 : a.date>b.date ? 1 : normFlightNo(a.flightNo) < normFlightNo(b.flightNo) ? -1 : 1);
+  }
+
+  // JMBの明細（parseMilesRowsの結果、またはMilesシートの行）からJAL便を搭乗記録へ反映する
+  async function syncFlightsFromMiles(recs){
+    const res = { added:0, filled:0 };
+    const jl = (recs||[]).filter(r=>/^JL\s*\d+/.test(String(r.desc||'').normalize('NFKC')));
+    if(!jl.length) return res;
+    const existing = (await loadFlights()) || [];
+    const list = existing.map(f=>Object.assign({}, f, { _d: milesDate(f.date) || String(f.date), _n: normFlightNo(f.flightNo) }));
+    const adds = [], fills = [];
+    const now = new Date().toISOString();
+    jl.forEach(r=>{
+      const date = milesDate(r.date) || String(r.date);
+      const no = normFlightNo(String(r.desc).normalize('NFKC'));
+      const parts = String(r.route||'').split(/[-－→]/);
+      const from = airportCode(parts[0]), to = airportCode(parts[1]);
+      let cands = list.filter(f=>f._d===date && f._n===no);
+      if(cands.length>1) cands = cands.filter(f=>String(f.from)===from && String(f.to)===to);
+      const total = milesNum(r.total);
+      if(cands.length){
+        const f = cands[0];
+        if(!milesNum(f.miles) && total>0 && !f._filled){ f._filled = true; f.miles = total; fills.push({ id:f.id, miles: total }); }
+        return;
+      }
+      const item = { id: uid(), date, airline:'JL', flightNo: no, from, to, seat:'', miles: total>0 ? total : '', memo:'', source:'JMB', createdAt: now };
+      adds.push(item);
+      list.push(Object.assign({}, item, { _d: date, _n: no }));
+    });
+    if(adds.length){ const ok = await apiWrite('Flights','bulkAdd',{ items: adds }); if(ok) res.added = adds.length; }
+    for(const u of fills){ const ok = await apiWrite('Flights','update',{ item: u }); if(ok) res.filled++; }
+    if(res.added || res.filled) await loadFlights();
+    return res;
+  }
+  function flightSyncMsg(r){
+    if(!r || (!r.added && !r.filled)) return '';
+    const p = []; if(r.added) p.push(`${r.added}便を追加`); if(r.filled) p.push(`${r.filled}便にマイルを記入`);
+    return `。搭乗記録: ${p.join('・')}`;
+  }
+  window.syncFlightsFromStoredMiles = async function(){
+    if(!SHEET_API_URL){ toast('設定画面でGASのURLを登録してください'); return; }
+    setSyncStatus('JMBの履歴を確認中…');
+    const miles = (await loadMiles()) || [];
+    const r = await syncFlightsFromMiles(miles);
+    setSyncStatus('');
+    toast((r.added || r.filled) ? flightSyncMsg(r).replace(/^。/,'') : 'JMBの履歴にある便はすべて登録済みです');
+    renderFlights();
+  };
+
+  function renderFlights(){
+    const recs = flightRecords();
+    const has = recs.length > 0;
+    document.getElementById('flEmpty').style.display = has ? 'none' : '';
+    document.getElementById('flBody').style.display = has ? '' : 'none';
+    document.getElementById('flFromJmbBtn').style.display = (state.miles && state.miles.length) ? '' : 'none';
+    const years = Array.from(new Set(recs.map(r=>r.date.slice(0,4)))).sort().reverse();
+    if(fl.year!=='all' && years.indexOf(fl.year)===-1) fl.year = 'all';
+    const sel = document.getElementById('flYear');
+    sel.innerHTML = '<option value="all">全期間</option>' + years.map(y=>`<option value="${y}">${y}年</option>`).join('');
+    sel.value = fl.year;
+    sel.style.display = has ? '' : 'none';
+    if(!has) return;
+    const list = fl.year==='all' ? recs : recs.filter(r=>r.date.indexOf(fl.year)===0);
+
+    const airlines = {}, airports = {}, routes = {};
+    let miles = 0;
+    list.forEach(r=>{
+      const a = r.airline || '—'; airlines[a] = (airlines[a]||0) + 1;
+      if(r.from) airports[r.from] = 1; if(r.to) airports[r.to] = 1;
+      if(r.from && r.to){ const k = [r.from, r.to].sort().join('|'); routes[k] = (routes[k]||0) + 1; }
+      miles += r.miles;
+    });
+    document.getElementById('flCount').innerHTML = list.length + '<small>区間</small>';
+    document.getElementById('flAirlines').innerHTML = Object.keys(airlines).length + '<small>社</small>';
+    document.getElementById('flAirports').innerHTML = Object.keys(airports).length + '<small>か所</small>';
+    document.getElementById('flMiles').innerHTML = jmbFmt(miles) + '<small>マイル</small>';
+
+    const al = Object.keys(airlines).map(k=>({ k, n:airlines[k] })).sort((a,b)=>b.n-a.n);
+    const maxA = al.length ? al[0].n : 1;
+    document.getElementById('flByAirline').innerHTML = al.map(a=>`
+      <div class="jmb-cat" style="cursor:default;"><div class="n">${escapeHtml(airlineName(a.k))} <span style="color:var(--text-muted); font-size:11px;">${escapeHtml(a.k)}</span></div><div class="a">${a.n}区間</div>
+      <div class="bar"><i style="width:${(a.n/maxA*100).toFixed(1)}%"></i></div></div>`).join('');
+    const rt = Object.keys(routes).map(k=>({ k, n:routes[k] })).sort((a,b)=>b.n-a.n).slice(0,5);
+    document.getElementById('flByRoute').innerHTML = rt.length ? rt.map(r=>{
+      const [a,b] = r.k.split('|');
+      return `<div class="jmb-item"><div class="c"><div class="n">${escapeHtml(airportName(a))} ⇄ ${escapeHtml(airportName(b))}</div><div class="k">${escapeHtml(a)} – ${escapeHtml(b)}</div></div><div class="amt">${r.n}回</div></div>`;
+    }).join('') : '<div class="empty-hint">区間の記録がありません</div>';
+
+    let html = '', cur = '';
+    list.slice().reverse().forEach(r=>{
+      const y = r.date.slice(0,4);
+      if(y!==cur){ cur = y; html += `<div class="jmb-mhead"><span>${y}年</span><span>${list.filter(x=>x.date.indexOf(y)===0).length}区間</span></div>`; }
+      const sub = [airlineName(r.airline) + (r.flightNo ? ' ' + r.flightNo : ''), r.seat ? '座席 ' + r.seat : '', r.memo].filter(Boolean).join('・');
+      html += `<div class="jmb-item" style="cursor:pointer;" onclick="openFlightModal('${escapeAttr(r.id)}')">
+        <div class="d">${+r.date.slice(5,7)}/${+r.date.slice(8)}</div>
+        <div class="c"><div class="n">${escapeHtml(airportName(r.from))} → ${escapeHtml(airportName(r.to))}</div><div class="k">${escapeHtml(sub)}</div></div>
+        <div class="amt" style="font-weight:600;">${r.miles ? '+' + jmbFmt(r.miles) + '<small>マイル</small>' : ''}</div></div>`;
+    });
+    document.getElementById('flList').innerHTML = html;
+  }
+  window.setFlightYear = function(v){ fl.year = v; renderFlights(); };
+
+  function fillFlightDatalists(){
+    const recs = flightRecords();
+    const usedA = Array.from(new Set(recs.map(r=>r.airline).filter(Boolean)));
+    const codesA = usedA.concat(Object.keys(AIRLINES).filter(k=>usedA.indexOf(k)===-1));
+    document.getElementById('flAirlineList').innerHTML = codesA.map(c=>`<option value="${escapeAttr(c)}">${escapeHtml(airlineName(c))}</option>`).join('');
+    const usedP = Array.from(new Set(recs.flatMap(r=>[r.from, r.to]).filter(Boolean)));
+    const codesP = usedP.concat(Object.keys(AIRPORTS).filter(k=>usedP.indexOf(k)===-1));
+    document.getElementById('flAirportList').innerHTML = codesP.map(c=>`<option value="${escapeAttr(c)}">${escapeHtml(airportName(c))}</option>`).join('');
+  }
+  let flEditingId = null;
+  window.openFlightModal = function(id){
+    fillFlightDatalists();
+    const f = id ? flightRecords().find(r=>r.id===id) : null;
+    flEditingId = f ? f.id : null;
+    document.getElementById('flightModalTitle').textContent = f ? '搭乗を編集' : '搭乗を追加';
+    document.getElementById('flDate').value = f ? f.date : todayStr();
+    document.getElementById('flAirline').value = f ? f.airline : '';
+    document.getElementById('flNo').value = f ? f.flightNo : '';
+    document.getElementById('flFrom').value = f ? f.from : '';
+    document.getElementById('flTo').value = f ? f.to : '';
+    document.getElementById('flSeat').value = f ? f.seat : '';
+    document.getElementById('flMilesInput').value = f && f.miles ? f.miles : '';
+    document.getElementById('flMemo').value = f ? f.memo : '';
+    document.getElementById('flDeleteRow').style.display = f ? '' : 'none';
+    document.getElementById('flightModal').classList.add('active');
+  };
+  window.closeFlightModal = function(){ document.getElementById('flightModal').classList.remove('active'); };
+  window.swapFlightRoute = function(){
+    const a = document.getElementById('flFrom'), b = document.getElementById('flTo'); const t = a.value; a.value = b.value; b.value = t;
+  };
+  window.saveFlight = async function(){
+    const v = (id)=>document.getElementById(id).value.trim();
+    const date = v('flDate'), from = airportCode(v('flFrom')), to = airportCode(v('flTo'));
+    if(!date){ toast('日付を入力してください'); return; }
+    if(!from || !to){ toast('出発と到着を入力してください'); return; }
+    const item = {
+      date, airline: airlineCode(v('flAirline')), flightNo: normFlightNo(v('flNo')), from, to,
+      seat: v('flSeat').normalize('NFKC').toUpperCase(), miles: v('flMilesInput') ? Number(v('flMilesInput')) : '', memo: v('flMemo'),
+    };
+    // 新規のとき、便名の先頭2文字から航空会社を補う（例: JL589 → JL）
+    if(!item.airline && item.flightNo) item.airline = airlineCode(item.flightNo.slice(0,2));
+    state.flights = state.flights || [];
+    closeFlightModal();
+    if(flEditingId){
+      const id = flEditingId;
+      state.flights = state.flights.map(f=>f.id===id ? Object.assign({}, f, item) : f);
+      cacheSet('kakeibo-flights', state.flights); renderFlights();
+      const ok = await apiWrite('Flights','update',{ item: Object.assign({ id }, item) });
+      if(ok) toast('更新しました');
+    } else {
+      const full = Object.assign({ id: uid(), source:'manual', createdAt: new Date().toISOString() }, item);
+      state.flights = state.flights.concat([full]);
+      cacheSet('kakeibo-flights', state.flights); renderFlights();
+      const ok = await apiWrite('Flights','add',{ item: full });
+      if(ok) toast('追加しました');
+    }
+  };
+  window.deleteFlight = async function(){
+    if(!flEditingId) return;
+    if(!confirm('この搭乗記録を削除しますか？')) return;
+    const id = flEditingId;
+    state.flights = (state.flights||[]).filter(f=>f.id!==id);
+    cacheSet('kakeibo-flights', state.flights);
+    closeFlightModal(); renderFlights();
+    const ok = await apiWrite('Flights','delete',{ id });
+    if(ok) toast('削除しました');
+  };
+  document.getElementById('flightModal').addEventListener('click', function(e){ if(e.target===this) closeFlightModal(); });
 
   // ================= 共通 =================
   function setSyncStatus(msg){
