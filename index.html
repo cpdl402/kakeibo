@@ -294,8 +294,6 @@
 
     <div class="section-title">貯金目標</div>
     <div class="budget-box" id="savingsBox"></div>
-    <div class="section-title">残年収</div>
-    <div class="budget-box" id="incomeCapBox"></div>
     <div class="section-title">削減可能コストの提案</div>
     <div class="budget-box" id="savingsSuggestBox"></div>
     <div class="section-title">過去2週間の記録</div>
@@ -645,7 +643,6 @@
     calendarGenreFilter: 'all',
     settings: cacheGet('kakeibo-settings', null),
     savingsGoalEditMode: false,
-    incomeCapEditMode: false,
     currentSavings: null,
     recentExpanded: false,
   };
@@ -794,7 +791,7 @@
     setSyncStatus('同期中…');
     await Promise.all([
       loadMonth(state.homeMonth), loadMonth(addMonths(state.homeMonth,-1)), loadMonth(addMonths(state.homeMonth,-2)),
-      loadBudget(state.homeMonth), loadGenreBudgets(), loadSettings(), loadCurrentSavings(), loadRecentWindow(), loadYear(new Date().getFullYear())
+      loadBudget(state.homeMonth), loadGenreBudgets(), loadSettings(), loadCurrentSavings(), loadRecentWindow()
     ]);
     renderHome();
     setSyncStatus('');
@@ -803,7 +800,6 @@
     renderExpenseDonut();
     renderBudgetBox();
     renderSavingsBox();
-    renderIncomeCapBox();
     renderSavingsSuggestBox();
     renderHomeRecent();
   }
@@ -977,65 +973,6 @@
     renderSavingsBox();
     await apiWrite('Settings', hadRow ? 'update' : 'add', {item});
   };
-
-  function renderIncomeCapBox(){
-    const box = document.getElementById('incomeCapBox');
-    const s = state.settings;
-    const capSet = !!(s && s.incomeCeiling);
-
-    if(!capSet || state.incomeCapEditMode){
-      box.innerHTML = `
-        <div class="budget-title">上限年収を設定</div>
-        <div class="field" style="margin-top:8px;">
-          <label>上限年収</label>
-          <input type="number" id="incomeCeilingInput" inputmode="numeric" placeholder="例）1300000" value="${capSet?s.incomeCeiling:''}">
-        </div>
-        <button class="btn primary" style="width:100%;" onclick="saveIncomeCap()">保存</button>
-      `;
-      return;
-    }
-
-    const ceiling = Number(s.incomeCeiling)||0;
-    const earned = computeYearlySalaryIncome();
-    const remaining = ceiling - earned;
-    const pct = ceiling>0 ? Math.round((earned/ceiling)*100) : 0;
-    const monthsLeft = 13 - (new Date().getMonth()+1);
-    let planLine;
-    if(remaining<=0){ planLine = '上限に達しています'; }
-    else { planLine = `今年の残り${monthsLeft}か月・月あたり ${yen(Math.floor(remaining/monthsLeft))} まで`; }
-    box.innerHTML = `
-      <div class="budget-head">
-        <span class="budget-title">残年収</span>
-        <button class="link-btn" onclick="toggleIncomeCapEdit()">編集</button>
-      </div>
-      <div class="budget-bar-track"><div class="budget-bar-fill ${pct>=100?'over':''}" style="width:${Math.min(Math.max(pct,0),100)}%;"></div></div>
-      <div class="budget-sub">
-        <span>${yen(earned)} / ${yen(ceiling)}（${pct}%）</span>
-        <span class="${remaining>=0?'pos':'neg'}">残り ${remaining<0?'-':''}${yen(Math.abs(remaining))}</span>
-      </div>
-      <div class="budget-breakdown">${planLine}</div>
-    `;
-  }
-  window.toggleIncomeCapEdit = function(){ state.incomeCapEditMode = true; renderIncomeCapBox(); };
-  window.saveIncomeCap = async function(){
-    const val = Number(document.getElementById('incomeCeilingInput').value);
-    if(!val || val<=0){ toast('上限年収を入力してください'); return; }
-    const hadRow = !!state.settings;
-    const item = Object.assign({}, state.settings, { id:'settings', incomeCeiling: val });
-    state.settings = item;
-    cacheSet('kakeibo-settings', item);
-    state.incomeCapEditMode = false;
-    renderIncomeCapBox();
-    await apiWrite('Settings', hadRow ? 'update' : 'add', {item});
-  };
-  function computeYearlySalaryIncome(){
-    const year = String(new Date().getFullYear());
-    const list = state.yearlyTx[year] || [];
-    const salaryGenreIds = state.genres.filter(g=>g.type==='income' && g.name==='給与').map(g=>g.id);
-    return list
-      .filter(t=>t.type==='income' && salaryGenreIds.includes(t.genreId))
-      .reduce((s,t)=>s+(Number(t.amount)||0), 0);
-  }
 
   // ================= 削減可能コストの提案 =================
   function expenseTotalsByGenre(month, filterFn){
